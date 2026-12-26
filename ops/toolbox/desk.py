@@ -69,7 +69,8 @@ class Desk(Local):
         nonce = secrets.token_urlsafe(24)
         folder = Path(__file__).resolve().parent
         page = (folder / "desk.html").read_text(encoding="utf-8")
-        for name in ("desk.css","media.css","media.js","traffic.js","desk.js"):
+        for name in ("desk.css","media.css","crop.css","editor.css","codec.js","crop.js",
+                     "editor.js","media.js","traffic.js","desk.js"):
             page = page.replace("__"+name+"__", (folder / name).read_text(encoding="utf-8"))
         self.reply(200, page.replace("__NONCE__", nonce).encode(), MIME[".html"],
                    CSP + f"script-src 'nonce-{nonce}'; connect-src 'self'; img-src 'self' blob:")
@@ -117,6 +118,8 @@ class Desk(Local):
                 with p.locked(m.private(root)):
                     m.reconcile(root)
                     data = self.dispatch(root,who,name,params,raw)
+            if name=="media-source":
+                return self.reply(200,*data)
             self.reply(200, p.encode(data))
         except (ValueError,KeyError,TypeError,OverflowError,IndexError) as exc:
             self.reply(400,p.encode({"error":str(exc) if isinstance(exc,ValueError) else "请核对输入和记录版本"}))
@@ -145,6 +148,11 @@ class Desk(Local):
             return m.edit(root,who,name,params)
         if name=="media":
             return dict(items=images.catalog(m.private(root)))
+        if name=="media-source":
+            p.require(set(params)=={"id"}, "请选择要编辑的图片")
+            folder = m.private(root)
+            key = params["id"]
+            return media.source(folder, images.current(key, images.record(folder, key)))
         if name=="image-info":
             return m.image_info(root,params.get("id"))
         if name in ("image-replace","image-restore"):

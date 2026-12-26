@@ -23,7 +23,8 @@ EMPTY = {"edits": [], "note": None}
 ADMIN = {"id": "owner", "name": "管理员", "role": "owner"}
 ROLES = ("editor", "reviewer", "viewer")
 PERMISSIONS = {
-    "editor": {"page", "pages", "save", "submit", "media", "media-file", "media-upload", "media-update", "restore"},
+    "editor": {"page", "pages", "save", "submit", "media", "media-file", "media-source",
+               "media-upload", "media-update", "restore"},
     "reviewer": {"page", "pages", "approve", "return", "media", "media-file"},
     "viewer": {"page", "pages"},
 }

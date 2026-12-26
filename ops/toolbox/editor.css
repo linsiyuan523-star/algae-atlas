@@ -1,0 +1,39 @@
+.mediaLibrary dialog.photoEditor{width:min(1140px,96vw);max-width:96vw;max-height:96vh;padding:0;overflow:auto;color:#163e36}
+.photoEditor :is(.peHeader,.peTools,.peBelow,.peFoot,.peRatios,.peFormats,.peQuality){display:flex;align-items:center;gap:8px}
+.photoEditor .peHeader{padding:14px 21px;border-bottom:1px solid #dae4de}
+.photoEditor .peHeader h2{font-size:18px;white-space:nowrap}
+.photoEditor .peName{margin-left:10px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#55766d;font-size:13px}
+.photoEditor .peHeader button{margin-left:auto}
+.photoEditor .peBody{display:grid;grid-template-columns:minmax(0,1fr) 284px;padding:16px 21px 13px;gap:20px}
+.photoEditor .peMain{display:flex;min-width:0;flex-direction:column;gap:12px}
+.photoEditor .peTools{flex-wrap:wrap}
+.photoEditor .peTools>button{margin-left:auto}
+.photoEditor .peRatios{gap:5px;flex-wrap:wrap}
+.mediaLibrary .photoEditor :is(.peHeader,.peTools,.peBelow,.peFormats) button{font-size:13px;line-height:1.4;padding:6px 10px}
+.mediaLibrary .photoEditor button[aria-pressed=true]{color:#07523f;background:#ddf2e9;border-color:#2f8a70}
+.photoEditor .peBoard{flex:1;min-height:clamp(320px,53vh,585px);position:relative}
+.photoEditor .peHost,.photoEditor .peOutput{position:absolute;inset:0}
+.photoEditor .peOutput{display:grid;place-items:center;background:repeating-conic-gradient(#e8efed 0 25%,#d7e1de 0 50%) 0 0/20px 20px;border-radius:10px}
+.mediaLibrary .photoEditor .peOutput img{max-width:100%;max-height:100%;position:absolute;margin:0;width:100%;height:100%;object-fit:contain}
+.photoEditor .peBelow{justify-content:space-between}
+.photoEditor .peBelow button{flex-shrink:0}
+.photoEditor .peSidebar{padding-left:19px;border-left:1px solid #e1eae7;display:flex;flex-direction:column;gap:10px}
+.photoEditor .peCoords{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;border-bottom:1px solid #e1eae7;padding-bottom:14px;margin-bottom:4px}
+.photoEditor .peCoords label{color:#49675f;font-size:13px}
+.mediaLibrary .photoEditor .peCoords input{margin-top:4px;padding:6px 9px;color:#123f33;display:block;width:100%;font-size:14px;font-weight:600}
+.photoEditor .peFormats button{flex:1}
+.photoEditor .peHint{font-size:13px;color:#577369}
+.photoEditor .peQuality input{flex:1;min-width:20px;padding:0;accent-color:#116951;cursor:pointer}
+.photoEditor .peQuality output{font-weight:600;text-align:right;min-width:27px}
+.photoEditor .peSummary{display:grid;align-content:center;min-height:82px;padding:11px 13px;gap:1px;border-radius:9px;background:#edf6f2}
+.photoEditor .peSummary strong{font-size:16px;color:#085440}
+.photoEditor .peFilename:empty{display:none}
+.photoEditor .peFoot{padding:13px 21px 15px;border-top:1px solid #dae4de;flex-wrap:wrap;position:sticky;bottom:0;background:white}
+.photoEditor .peFoot p{flex:1;font-size:13px;color:#47655d}
+.photoEditor .peFoot .mlError{color:#a33e27}
+@media (max-height:780px){
+ .photoEditor .peBody{padding-block:11px}
+ .photoEditor .peHeader,.photoEditor .peFoot{padding-block:10px}
+ .photoEditor .peSidebar{gap:7px}
+ .photoEditor .peBoard{min-height:320px}
+}
