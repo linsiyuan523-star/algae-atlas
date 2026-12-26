@@ -43,6 +43,20 @@ async function verify() {
         const html = await res.text()
         assert.ok(html.includes('href="https://sycszy.icu'+url+'"'),url)
         assert.ok(html.includes('/team-web/site-') && html.includes('粤ICP备2026098454号'),url)
+        assert.ok(html.includes('src="/team-assets/oocystis-mark.webp"'),url)
+        if(key==='uncultured'){
+          const frame=html.match(/<iframe class="candidateFrame" src="([^"]+)"/)[1]
+          assert.ok(frame.endsWith('?lang='+locale))
+          const catalog=await request(frame)
+          assert.equal(catalog.status,200)
+          assert.ok((await catalog.text()).includes('id="scope"'))
+          for(const file of ['app.js','payload.bin','gl1.bin','gl2.bin','gl3.bin','gl4.bin','loc11src.bin','vw11src.bin']){
+            const r=await request(frame.slice(0,frame.lastIndexOf('/')+1)+file)
+            assert.equal(r.status,200,file)
+            const bytes=Buffer.from(await r.arrayBuffer())
+            if(file.endsWith('.bin'))assert.equal(bytes.readUInt16BE(0),0x1f8b,file)
+          }
+        }
         if (key==='home') assert.match(html,/--img-oocystis/,url)
         assert.doesNotMatch(html, /href="[^"]*\/(?:zh|en)\/(?:news|outputs|about|contact|privacy)\b/,url)
         const phone = await request(url,mobile)
@@ -74,6 +88,9 @@ async function verify() {
         assert.ok(xml.includes('<loc>https://sycszy.icu/'+locale+(slug?'/'+slug:'')+'</loc>'),slug)
       }
     }
+    const mark = await request('/team-assets/oocystis-mark.webp')
+    assert.equal(mark.status,200)
+    assert.equal(Buffer.from(await mark.arrayBuffer()).toString('ascii',8,12),'WEBP')
     const photo = await request('/team-assets/oocystis.webp')
     assert.ok(photo.ok)
     assert.match(photo.headers.get('content-type')||'',/image\/webp/)
