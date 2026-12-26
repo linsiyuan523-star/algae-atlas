@@ -10,6 +10,12 @@ const out = path.join(__dirname, '../public/team-web')
 const assets = path.join(__dirname, '../public/team-assets')
 const cataloguePath = require('../catalog/build.cjs')(out)
 const copepodPath = require('../copepods/build.cjs')(out)
+const plankton = require('../zooplankton/build.cjs')(out)
+const feedPaths = {copepods:copepodPath,rotifers:plankton.rotifers,cladocerans:plankton.cladocerans}
+for (const [key,src] of Object.entries(feedPaths)) {
+  assert.match(src,new RegExp('^/team-web/'+key+'-[a-zA-Z0-9]+/index[.]html$'))
+  assert.ok(fs.existsSync(path.join(__dirname,'../public',src)),src)
+}
 const files = fs.readdirSync(assets).filter(f => f.endsWith('.webp')).sort()
 const imageVars = files.map(f => `--img-${f.slice(0,-5)}:url("/team-assets/${f}");`).join('\n')
 const styles = ['ui', 'inner', 'lab', 'resources', 'sim', 'update', 'training']
@@ -21,7 +27,7 @@ const source = [
   'const pagePaths='+JSON.stringify(routes)+';',
   "const linkPath=(key,locale=choose('zh','en'))=>'/'+locale+(pagePaths[key]?'/'+pagePaths[key]:'');",
   'const cataloguePath='+JSON.stringify(cataloguePath)+';',
-  'const copepodPath='+JSON.stringify(copepodPath)+';',
+  'const feedPaths='+JSON.stringify(feedPaths)+';',
   read('site.js'),
   'const lab='+read('lab-more.json')+';',
   read('instruments.js'), read('additions.js'),
@@ -64,9 +70,15 @@ for (const locale of ['zh','en']) {
     assert.ok(html.includes('粤ICP备2026098454号'),key)
     assert.doesNotMatch(html,/undefined|NaN|审阅稿|原站提供|noindex/)
     assert.equal((html.match(/src="\/team-assets\/oocystis-mark.webp"/g)||[]).length,2,key)
-    assert.equal(html.includes('<iframe class="candidateFrame"'),key==='uncultured'||key==='copepods',key)
-    if(key==='feeds')assert.ok(html.includes('data-open="copepods"'))
-    if(key==='copepods')assert.ok(html.includes(copepodPath+'?lang='+locale))
+    assert.equal(html.includes('<iframe class="candidateFrame"'),key==='uncultured'||Object.hasOwn(feedPaths,key),key)
+    if(key==='feeds'){
+      const targets=Array.from(html.matchAll(/<a href="([^"]+)" data-open="[^"]+" class="btn dark"/g),m=>m[1])
+      assert.deepEqual(targets,Object.keys(feedPaths).map(k=>'/'+locale+'/'+routes[k]))
+    }
+    if(Object.hasOwn(feedPaths,key)){
+      assert.ok(html.includes(feedPaths[key]+'?lang='+locale))
+      assert.ok(html.includes('data-open="feeds" aria-current="page"'))
+    }
     if (key==='home') assert.match(html,/--img-oocystis/)
     for (const [,dest] of html.matchAll(/data-open="([^"]+)"/g)) {
       assert.ok(dest==='find'||Object.hasOwn(routes,dest),dest)

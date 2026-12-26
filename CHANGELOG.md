@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- Give rotifers (2,047 species) and cladocerans (775 species) separate entries under Live feeds, with whole-card details, search and CSV export. The two public catalogues serve 1,269 attributed images on demand. Link-only material remains external.
+
 - Add the public global copepod catalogue under Live feeds with 15,187 entries, field records, search and CSV exports. Keep externally linked figures off the site.
 - Serve small preview images in both catalogues and load full-resolution media on demand. The microalgae catalogue now displays references for 6,407 records with 57 additional credited images.
 
