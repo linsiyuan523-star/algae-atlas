@@ -3,15 +3,15 @@ const resKeys=['collection','uncultured','feeds']
 const resourceName=k=>k==='resources'?c('资源总览','Overview'):k==='feeds'?c('生物饵料','Live feeds'):nameOf(k)
 const dropNav=(k,title,items)=>`<div class="drop"><button aria-expanded="false" aria-controls="sub${k}" data-action="dropdown" data-nav="${k}">${title}${icon('down')}</button><div class="drops" id="sub${k}" hidden>${items.map(([key,name])=>btn(key,name||nameOf(key))).join('')}</div></div>`
 Object.assign(labels,{
- resources:navresources,collection:['团队藻种资源库','Team strain collection'],uncultured:['全球仍未人工培养的微藻','Microalgae yet to be cultured'],simulations:['交互式实验','Interactive experiments'],
+ resources:navresources,copepods:['全球桡足类物种库','Global copepod catalogue'],collection:['团队藻种资源库','Team strain collection'],uncultured:['全球仍未人工培养的微藻','Microalgae yet to be cultured'],simulations:['交互式实验','Interactive experiments'],
  gdou406:['GDOU-406','GDOU-406'],conticribra:['威氏海链藻','Conticribra weissflogii'],borgei:['波吉卵囊藻','Oocystis borgei'],chluse:['小球藻','Chlorella']
 })
 const fmt=v=>v.toLocaleString('en-US')
-const resourceTabs=()=>`<nav class="resourcesNav wrap flex" aria-label="${t(navresources)}">${['resources',...resKeys].map(k=>`<button data-open="${k}" ${page===k?'aria-current="page"':''}>${resourceName(k)}</button>`).join('')}</nav>`
+const resourceTabs=()=>`<nav class="resourcesNav wrap flex" aria-label="${t(navresources)}">${['resources',...resKeys].map(k=>`<button data-open="${k}" ${page===k||page==='copepods'&&k==='feeds'?'aria-current="page"':''}>${resourceName(k)}</button>`).join('')}</nav>`
 const portalText={
  collection:['追溯藻株的采集来源、保存记录与相关论文。','Trace a strain’s origin and find its published records.'],
  uncultured:['检索 8,228 条候选记录，查看采样证据与近缘参考。','Explore 8,228 records, sample evidence and reference material.'],
- feeds:['了解微藻饵料如何影响浮游动物的发育与繁殖。','Explore how algal diets affect zooplankton development and reproduction.']
+ feeds:['检索全球桡足类物种、分布和人工培养记录，了解微藻饵料研究。','Search copepod species, distributions and culture records, and explore algal diets.']
 }
 function portalImage(k){
  if(k==='uncultured')return oceanArt()
@@ -46,6 +46,7 @@ const catalog={
 }
 const recKeys=Object.keys(catalog)
 const resourceIndex=()=>[
+ ['copepods',labels.copepods,'生物饵料 桡足类 浮游动物 人工培养 饲养 分布 伪镖水蚤 Copepoda live feeds culture distribution',resourceName('feeds')],
  ...[['resources','资源总览 团队资料 overview'],['collection','藻株 种质 保藏 strains'],['uncultured','环境序列 重复检出 中国 跨洲 候选库 V4 生态 未培养微藻 uncultured global '+summaryDB.types.join(' ')],['simulations','互动 模拟 光学 OD 透光率 生物量 光合作用 标准差 统计 实验 课堂 全屏 simulation biomass photosynthesis optics']].map(([key,kw])=>[key,labels[key],kw,key==='simulations'?t(navlearn):t(navresources)]),
  ...recKeys.map(k=>[k,labels[k],recSearch(k),nameOf('collection')])
 ]
@@ -79,3 +80,16 @@ function recordPage(k){
 }
 Object.assign(routes,{resources:resourcesPage,collection:collectionPage,simulations:simPage})
 recKeys.forEach(k=>routes[k]=()=>recordPage(k))
+
+function copepodEntry(){
+ return `<section class="wrap feedCatalogue"><div class="feedGate">
+ <div><h2>${nameOf('copepods')}</h2>
+ <p>${c('收录 15,187 个名录条目，其中 227 种有饲养记录。可按物种、分布地区和培养证据筛选。','Explore 15,187 entries, including 227 species with rearing records. Filter by species, region and culture evidence.')}</p></div>
+ <a href="${linkPath('copepods')}" data-open="copepods" class="btn dark">${c('进入物种库','Open catalogue')}${icon('arr')}</a>
+ </div></section>`
+}
+routes.copepods=()=>`<section class="candidateSite"><h1 class="catalogHeading">${nameOf('copepods')}</h1>
+ <div class="candidateNav wrap split">${resourceTabs()}
+ <a href="${linkPath('feeds')}" data-open="feeds" class="candidateSwitch flex">${icon('prev')}${c('返回生物饵料','Back to live feeds')}</a></div>
+ <iframe class="candidateFrame" src="${copepodPath}?lang=${c('zh','en')}" title="${nameOf('copepods')}" referrerpolicy="same-origin"></iframe>
+ </section>`

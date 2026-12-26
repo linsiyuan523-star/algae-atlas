@@ -44,6 +44,21 @@ async function verify() {
         assert.ok(html.includes('href="https://sycszy.icu'+url+'"'),url)
         assert.ok(html.includes('/team-web/site-') && html.includes('粤ICP备2026098454号'),url)
         assert.ok(html.includes('src="/team-assets/oocystis-mark.webp"'),url)
+        if(key==='feeds')assert.ok(html.includes('href="/'+locale+'/resources/copepods"'))
+        if(key==='copepods'||key==='uncultured'){
+          const frame=html.match(/<iframe class="candidateFrame" src="([^"]+)"/)[1]
+          const base=frame.slice(0,frame.lastIndexOf('/')+1)
+          const files=key==='copepods'?['index.html','app.js','db.bin','conditions.bin','geoData.bin','imageIndex.bin','lex.bin','images/w82263.webp','originals/w82263.webp']:['images/P1150.webp','originals/P1150.webp','images/R6cee8740.webp','originals/R6cee8740.png']
+          assert.ok(frame.endsWith('?lang='+locale))
+          for(const file of files) {
+            const r=await request(base+file)
+            assert.equal(r.status,200,file)
+            const bytes=Buffer.from(await r.arrayBuffer())
+            if(file.endsWith('.bin'))assert.equal(bytes.readUInt16BE(0),0x1f8b,file)
+            if(file.endsWith('.webp'))assert.equal(bytes.toString('ascii',8,12),'WEBP')
+            if(file.endsWith('.png'))assert.equal(bytes.readUInt32BE(0),0x89504e47)
+          }
+        }
         if(key==='uncultured'){
           const frame=html.match(/<iframe class="candidateFrame" src="([^"]+)"/)[1]
           assert.ok(frame.endsWith('?lang='+locale))
