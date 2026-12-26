@@ -54,19 +54,19 @@ test("content workbench scaffold has the local-only desktop contract", () => {
   const expectedDependencies = {
     "@algae-atlas/content-schema": "1.0.0",
     "@tauri-apps/api": "2.11.1",
-    "@tiptap/extension-bold": "3.28.0",
-    "@tiptap/extension-italic": "3.28.0",
-    "@tiptap/extension-link": "3.28.0",
-    "@tiptap/extension-subscript": "3.28.0",
-    "@tiptap/extension-superscript": "3.28.0",
-    "@tiptap/extension-table": "3.28.0",
-    "@tiptap/markdown": "3.28.0",
-    "@tiptap/react": "3.28.0",
-    "@tiptap/starter-kit": "3.28.0",
-    dompurify: "3.4.12",
+    "@tiptap/extension-bold": "3.35.3",
+    "@tiptap/extension-italic": "3.35.3",
+    "@tiptap/extension-link": "3.35.3",
+    "@tiptap/extension-subscript": "3.35.3",
+    "@tiptap/extension-superscript": "3.35.3",
+    "@tiptap/extension-table": "3.35.3",
+    "@tiptap/markdown": "3.35.3",
+    "@tiptap/react": "3.35.3",
+    "@tiptap/starter-kit": "3.35.3",
+    dompurify: "3.5.2",
     "lucide-react": "1.25.0",
-    react: "19.2.8",
-    "react-dom": "19.2.8",
+    react: "19.3.1",
+    "react-dom": "19.3.1",
   };
   const expectedDevDependencies = {
     "@tauri-apps/cli": "2.11.4",
@@ -79,15 +79,15 @@ test("content workbench scaffold has the local-only desktop contract", () => {
     "@vitejs/plugin-react": "6.0.2",
     jsdom: "29.1.1",
     typescript: "5.9.3",
-    vite: "8.0.16",
-    vitest: "4.1.10",
+    vite: "8.4.6",
+    vitest: "4.1.12",
   };
   assert.deepEqual(workspacePackage.dependencies, expectedDependencies);
   assert.deepEqual(workspacePackage.devDependencies, expectedDevDependencies);
   const workspaceVitePath = resolveWorkspacePackage(packageLock, "vite");
-  assert.equal(workspaceVitePath, "tools/content-workbench/node_modules/vite");
-  assert.equal(packageLock.packages[workspaceVitePath].version, "8.0.16");
-  assert.equal(packageLock.packages["node_modules/vite"].version, "8.1.5");
+  assert.equal(workspaceVitePath, "node_modules/vite");
+  assert.equal(packageLock.packages[workspaceVitePath].version, "8.4.6");
+  assert.equal(packageLock.packages["node_modules/vite"].version, "8.4.6");
 
   assert.equal(tauriConfig.bundle.active, true);
   assert.equal(tauriConfig.bundle.useLocalToolsDir, true);
