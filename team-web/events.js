@@ -19,6 +19,8 @@ function draw(top=0){
  document.querySelector('link[rel=canonical]').href='https://sycszy.icu'+linkPath(page)
  for(const tag of document.querySelectorAll('link[hreflang]'))tag.href='https://sycszy.icu'+linkPath(page,tag.hreflang==='en'?'en':'zh')
  root.innerHTML=render()
+ showTools()
+ refreshTools()
  if(page==='home')$('[data-nav=home]').setAttribute('aria-current','page')
  if(returnSearch&&query) {
   const node=document.createElement('button');node.className='searchBack';node.dataset.open='find';node.innerHTML=icon('prev')+c('返回搜索结果','Back to search')
@@ -49,6 +51,7 @@ function route(k,restore=false){
  focusOn('main')
 }
 if('scrollRestoration' in history)history.scrollRestoration='manual'
+window.addEventListener('pageshow',e=>{if(e.persisted)refreshTools()})
 window.addEventListener('popstate',()=>route(destination(),true))
 window.addEventListener('hashchange',()=>{if(destination()!==page)route(destination(),true)})
 function updateLocale(){
@@ -71,7 +74,7 @@ function show(k){
  dialog.innerHTML=`<div class="modalbar split"><span id="modalTitle">${p[0]}</span><div class="flex">${tools}<button data-action="lang" class="lang">${c('EN','中文')}</button><button class="round" aria-label="${c('关闭','Close')}" data-action="close">${icon('close')}</button></div></div><div class="modalbody">${body}</div>`
  if(!dialog.open)dialog.showModal()
  dialog.scrollTop=0
- if(k==='find'){el('keywords').focus();el('keywords').setSelectionRange(query.length,query.length)}
+ if(k==='find'){refreshTools();el('keywords').focus();el('keywords').setSelectionRange(query.length,query.length)}
  else focusOn('#modal [data-action=close]')
 }
 function setZoom(n){
@@ -143,7 +146,7 @@ document.addEventListener('keydown',e=>{
  if(simAction(e))return
  if(e.isComposing)return
  if(!dialog.open&&e.key==='Escape'){const trigger=$('.drop>button[aria-expanded=true]');setMenu(false);trigger?.focus()}
- if(e.target.id==='keywords'&&e.key==='Enter'){e.preventDefault();el('matches').querySelector('button')?.click()}
+ if(e.target.id==='keywords'&&e.key==='Enter'){e.preventDefault();el('matches').querySelector('button, a')?.click()}
  if(e.target.closest('input,select,textarea'))return
  if(!dialog.open&&e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();setMenu(false);query='';show('find')}
  if(!dialog.open&&e.target.closest('.carousel')&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();$('[data-step="'+(e.key==='ArrowLeft'?-1:1)+'"]').click()}
