@@ -21,9 +21,11 @@ __editor.css__</style>
 <div class="line head"><h1 id="heading">正在连接</h1><div id="context"></div></div>
 <p id="alert" role="alert" hidden></p>
 <main id="workspace"></main>
-<template id="toolUI"><div class="tools"><div class="row heading"><div><p>导入 ZIP 后先暂存。核对版本和预览效果，再决定是否发布。</p></div>
-<div class="row"><button id="refresh">刷新</button><button class="primary" id="upload">导入发布包</button>
-<input hidden id="file" type="file" accept=".zip,application/zip"></div></div>
+<template id="toolUI"><div class="tools"><div class="row heading"><div><p>单文件网页可直接上传 HTML，多文件工具请导入 ZIP 发布包。</p><small>导入后先暂存，确认发布才会在官网显示。</small></div>
+<div class="row"><button id="refresh">刷新</button><button id="upload">导入 ZIP</button>
+<button class="primary" id="uploadHtml">上传 HTML</button>
+<input hidden id="file" type="file" accept=".zip,application/zip">
+<input hidden id="htmlFile" type="file" accept=".html,.htm,text/html"></div></div>
 <p id="notice" role="status" aria-live="polite"></p>
 <div class="split">
 <aside><h2>工具与版本</h2><div id="versions"></div></aside>
@@ -39,7 +41,7 @@ __editor.css__</style>
 <button class="danger" id="disable">撤下工具</button>
 </div></div></article>
 </div>
-<footer>当前存储目录　<span id="root"></span><br>面板只切换此目录的版本，只有读取该目录的网站会随之更新。仅导入已审核来源的工具包。</footer>
+<footer>仅导入可信来源的工具。发布后，文件内的代码和数据均可被访客下载。<br>当前存储目录　<span id="root"></span></footer>
 </div></template>
 <dialog id="popup"><div class="line"><h2 id="popupTitle"></h2><button id="closePopup">关闭</button></div><div id="modalBody"></div></dialog>
 </div></div>
@@ -50,6 +52,7 @@ __codec.js__
 __crop.js__
 __editor.js__
 __media.js__
+__html-import.js__
 __desk.js__
 </script>
 </body></html>

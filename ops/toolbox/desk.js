@@ -8,10 +8,11 @@ function notice(message='',error=false){
   byId('notice').textContent=message;
   byId('notice').className=error?'error':'';
 }
-async function api(name,data={}){
-  const upload=name==='stage';
-  const response=await fetch('/api/'+name,{method:'POST',headers:{'X-Tool-Key':key||'',
-    'Content-Type':upload?'application/zip':'application/json'},body:upload?data:JSON.stringify(data)});
+async function api(name,data={},metadata){
+  const mime={stage:'application/zip','html-inspect':'text/html','html-stage':'text/html'}[name];
+  const headers={'X-Tool-Key':key||'','Content-Type':mime||'application/json'};
+  if(metadata)headers['X-Tool-Meta']=encodeURIComponent(JSON.stringify(metadata));
+  const response=await fetch('/api/'+name,{method:'POST',redirect:'error',headers,body:mime?data:JSON.stringify(data)});
   const result=await response.json();
   if(!response.ok)throw Error(result.error||'请求失败，请刷新重试');
   return result;
@@ -43,7 +44,7 @@ async function load(prefer=selected){
     list.append(btn);
   }
   if(!releases.length){
-    list.textContent='还没有工具，请先导入发布包。';
+    list.textContent='还没有工具，请先上传 HTML 或导入 ZIP。';
     byId('empty').hidden=false;
     byId('details').hidden=true;
   }else await select(releases.find(t=>idOf(t)===prefer)||releases[0]);
@@ -74,7 +75,7 @@ async function select(tool){
   byId('rollback').textContent=(live?'回退至 ':'恢复至 ')+'v'+prev;
   byId('disable').hidden=!live||live!==version;
   for(const [cmd,target,question] of [
-    ['activate',version,'请先核实数据公开范围与程序来源。确认发布 v'+version+' 吗？'],
+    ['activate',version,'将发布到「'+labels[section]+'」。文件中的全部数据都可被下载，脚本将在官网运行。请确认已预览并核实来源与公开范围。确认发布 v'+version+' 吗？'],
     ['rollback',prev,'确认切换到 v'+prev+' 吗？'],
     ['disable',live,'确认撤下此工具的当前入口吗？历史版本和已发布的静态资源会保留。']
   ]){
@@ -91,11 +92,24 @@ async function select(tool){
   byId('details').hidden=false;
 }
 byId('upload').onclick=()=>byId('file').click();
-byId('file').onchange=()=>{
-  const file=byId('file').files[0];
-  byId('file').value='';
+byId('uploadHtml').onclick=()=>byId('htmlFile').click();
+byId('file').onchange=byId('htmlFile').onchange=({target})=>{
+  const file=target.files[0];
+  target.value='';
   if(!file)return;
   busy(async()=>{
+    if(/\.html?$/i.test(file.name)){
+      if(!state?.htmlLimit)throw Error('请关闭本机管理启动窗口并重新打开，再上传 HTML。');
+      if(!file.size||file.size>state.htmlLimit)throw Error('请选择非空的 HTML 文件，最大 '+state.htmlLimit/1048576+' MiB。');
+      const info=await api('html-inspect',file);
+      if(!container.isConnected)return;
+      notice();
+      return importHtml({file,info,state,labels,api,active,fmt,done:result=>busy(async()=>{
+        await load(idOf(result.manifest));
+        notice('HTML 已暂存，官网未改变。请打开预览，核对功能与数据后再发布。');
+      })});
+    }
+    if(!/\.zip$/i.test(file.name))throw Error('请选择 HTML 网页或 ZIP 发布包。');
     const result=await api('stage',file);
     await load(idOf(result.manifest));
     notice('导入完成，未切换版本。新增 '+fmt(result.addedBytes)+'，复用 '+fmt(result.reusedBytes)+'。');

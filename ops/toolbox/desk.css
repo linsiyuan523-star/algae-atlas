@@ -57,3 +57,17 @@ dialog{padding:24px;color:inherit;width:min(1080px,95vw);max-height:90vh;border:
 .tools footer,#meta{font-size:13px;color:var(--shade)}#changes{max-height:390px;overflow:auto}
 #memberForm{display:flex;align-items:center;gap:10px}
 @media(max-width:1250px){#rail{width:188px}#work{margin-left:188px}#canvas{padding:22px}#bar{padding:17px 22px}.panel{padding:17px}}
+.tools .heading>.row{flex-shrink:0}
+dialog:has(#htmlImport){width:min(720px,95vw)}
+#htmlImport label{display:block;font-weight:600;font-size:14px;margin-top:13px}
+#htmlImport :is(input,select,textarea){display:block;font-weight:400;width:100%;min-width:0;margin-top:5px;background:#fcfdfc}
+#htmlImport input[readonly]{background:var(--back);color:var(--shade)}
+#htmlImport details{margin:13px 0 6px}
+#htmlImport summary{cursor:pointer;font-size:14px;color:var(--green);font-weight:600}
+#htmlImport .line{border-top:1px solid var(--line);padding-top:16px}
+#htmlImport .hint{margin:10px 0 15px}
+#htmlImport .error:not(:empty){margin:0 0 14px}
+.htmlFields{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:0 16px}
+.htmlFileInfo{display:flex;gap:14px;align-items:center;padding:13px 16px;background:var(--soft);border-radius:10px;overflow-wrap:anywhere}
+.htmlFileInfo b{background:var(--green);color:white;border-radius:6px;padding:10px 8px;font-size:12px;letter-spacing:.03em}
+.htmlFileInfo small{display:block}
