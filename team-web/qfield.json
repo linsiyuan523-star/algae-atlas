@@ -1,0 +1,910 @@
+{
+  "fluo": [
+    {
+      "case": [
+        "文件混合了光适应和暗适应记录。计算 Fᵥ/Fₘ 应选同一样品的哪一对读数？",
+        "A file contains both light- and dark-adapted records. Which pair from the same sample should you use for Fᵥ/Fₘ?"
+      ],
+      "options": [
+        [
+          "暗适应的 F₀ 与 Fₘ",
+          "Dark-adapted F₀ and Fₘ"
+        ],
+        [
+          "光下稳态荧光 Fₛ 与 Fₘ",
+          "Steady-state Fₛ in light and Fₘ"
+        ],
+        [
+          "暗适应的 F₀ 与光下的 Fₘ′",
+          "Dark-adapted F₀ and light-adapted Fₘ′"
+        ]
+      ],
+      "why": [
+        "F₀ 和 Fₘ 分别是暗适应状态的最低和最大荧光。带撇号的 Fₘ′ 来自光适应状态，混用两种状态会改变比值的含义。",
+        "F₀ and Fₘ are the minimum and maximum fluorescence of a dark-adapted sample. Fₘ′ is measured in the light, so mixing the states changes what the ratio means."
+      ],
+      "correct": 0
+    },
+    {
+      "case": [
+        "暗适应后测得 F₀ = 240，Fₘ = 960。报告中 Fᵥ/Fₘ 一栏应填多少？",
+        "A dark-adapted sample gives F₀ = 240 and Fₘ = 960. What belongs in the Fᵥ/Fₘ field?"
+      ],
+      "options": [
+        [
+          "0.25",
+          "0.25"
+        ],
+        [
+          "3.00",
+          "3.00"
+        ],
+        [
+          "0.75",
+          "0.75"
+        ]
+      ],
+      "why": [
+        "可变荧光 Fᵥ 为 960 − 240 = 720，除以 Fₘ 得 0.75。0.25 是 F₀/Fₘ，3.00 是 Fᵥ/F₀。",
+        "Variable fluorescence Fᵥ is 960 − 240 = 720. Dividing by Fₘ gives 0.75, whereas 0.25 is F₀/Fₘ and 3.00 is Fᵥ/F₀."
+      ],
+      "correct": 2
+    },
+    {
+      "case": [
+        "光照下，仪器记录到稳态荧光 Fₛ = 300，饱和脉冲期间 Fₘ′ = 500。哪项报告正确？",
+        "In the light, steady-state fluorescence Fₛ is 300 and Fₘ′ during the saturating pulse is 500. Which result is correct?"
+      ],
+      "options": [
+        [
+          "最大光化学量子效率为 0.40",
+          "Maximum PSII yield is 0.40."
+        ],
+        [
+          "实际光化学量子效率为 0.40",
+          "Effective PSII yield is 0.40."
+        ],
+        [
+          "实际光化学量子效率为 0.60",
+          "Effective PSII yield is 0.60."
+        ]
+      ],
+      "why": [
+        "光下光系统 II 的实际光化学量子效率为 (Fₘ′ − Fₛ)/Fₘ′，即 200/500。最大效率需用暗适应数据计算。",
+        "Effective PSII yield in the light is (Fₘ′ − Fₛ)/Fₘ′, or 200/500. Maximum yield requires dark-adapted readings."
+      ],
+      "correct": 1
+    },
+    {
+      "case": [
+        "计划记录 F₀。测量光一打开，基线便持续上升，尚未施加饱和脉冲。先检查什么？",
+        "You need F₀. The baseline climbs as soon as the measuring light comes on, before any saturating pulse. What should you check first?"
+      ],
+      "options": [
+        [
+          "饱和脉冲是否太短",
+          "Whether the saturating pulse was too short"
+        ],
+        [
+          "测量光或漏光是否改变了样品状态",
+          "Whether measuring light or stray light is affecting the sample"
+        ],
+        [
+          "显示的小数位数是否足够",
+          "Whether the display shows enough decimal places"
+        ]
+      ],
+      "why": [
+        "测量光应尽量少干扰样品。先排查背景光和测量光设置，再判断这段基线能否代表 F₀。",
+        "The measuring light should disturb the sample as little as possible. Check stray light and measuring-light settings before accepting the baseline as F₀."
+      ],
+      "correct": 1
+    },
+    {
+      "case": [
+        "脉冲结束时曲线仍在上升。若把偏低的峰值当作 Fₘ，而 F₀ 正确，Fᵥ/Fₘ 会怎样偏移？",
+        "Fluorescence is still rising at the end of a pulse. If the recorded peak falls short of the true Fₘ and F₀ is correct, how is Fᵥ/Fₘ affected?"
+      ],
+      "options": [
+        [
+          "偏低",
+          "Biased low"
+        ],
+        [
+          "偏高",
+          "Biased high"
+        ],
+        [
+          "保持不变",
+          "Unchanged"
+        ]
+      ],
+      "why": [
+        "Fᵥ/Fₘ = 1 − F₀/Fₘ。若低估了 Fₘ，算出的 F₀/Fₘ 就会偏大，因此要结合曲线检查脉冲是否充分。",
+        "Fᵥ/Fₘ = 1 − F₀/Fₘ. Underestimating Fₘ inflates F₀/Fₘ, so check the pulse trace for evidence of saturation."
+      ],
+      "correct": 0
+    },
+    {
+      "case": [
+        "屏幕显示“过载”，峰顶恰好贴着记录上限。此时应怎样处理？",
+        "An overload warning appears and the top of the peak is flat at the recording limit. What should you do?"
+      ],
+      "options": [
+        [
+          "把这个平台记作真实 Fₘ",
+          "Treat the plateau as the true Fₘ."
+        ],
+        [
+          "只把曲线纵轴的显示范围扩大",
+          "Expand only the displayed vertical scale."
+        ],
+        [
+          "调整检测增益后重新采集整组读数",
+          "Adjust detector gain and reacquire the full set of readings."
+        ]
+      ],
+      "why": [
+        "检测电路过载会截去峰顶，图上的平台可能来自仪器限幅。改变绘图范围无法找回缺失的信号。",
+        "Detector overload clips the peak and can mimic a plateau. Rescaling a graph cannot recover signal that was never recorded."
+      ],
+      "correct": 2
+    },
+    {
+      "case": [
+        "光纤探头移远后，原始荧光明显减弱。复测时应先做什么？",
+        "Raw fluorescence drops after the fibre probe is moved farther away. What should you do before comparing readings?"
+      ],
+      "options": [
+        [
+          "恢复并固定原来的距离和角度",
+          "Restore and fix the original distance and angle."
+        ],
+        [
+          "提高增益，直到两次峰值相等",
+          "Increase gain until the peaks match."
+        ],
+        [
+          "按距离变化的倍数折算读数",
+          "Scale the reading by the ratio of the distances."
+        ]
+      ],
+      "why": [
+        "探头位置同时影响照到样品上的光和收集到的荧光。固定测量位置后，才便于比较原始信号。",
+        "Probe geometry affects both illumination and fluorescence collection. Fix the geometry to make raw signals comparable."
+      ],
+      "correct": 0
+    },
+    {
+      "case": [
+        "在线性范围内，仪器增益改变后，F₀ 和 Fₘ 都恰好变为原来的两倍，背景为零。新的 Fᵥ/Fₘ 如何变化？",
+        "Within the linear range, doubling the gain doubles F₀ and Fₘ exactly. Background is zero. What happens to Fᵥ/Fₘ?"
+      ],
+      "options": [
+        [
+          "变为原来的两倍",
+          "It doubles."
+        ],
+        [
+          "变为原来的一半",
+          "It halves."
+        ],
+        [
+          "与原来相同",
+          "It stays the same."
+        ]
+      ],
+      "why": [
+        "分子 Fₘ − F₀ 和分母 Fₘ 同比放大，比例不变。这个结论要求两个读数都未超出线性范围。",
+        "The numerator Fₘ − F₀ and the denominator Fₘ scale together. This holds when both readings remain within the linear range."
+      ],
+      "correct": 2
+    },
+    {
+      "case": [
+        "导出文件中的 F₀ = 300、Fₘ = 900，两个数都含有固定背景 100。扣除该背景后，Fᵥ/Fₘ 约为多少？",
+        "Exported values F₀ = 300 and Fₘ = 900 each include a constant background of 100. What is the background-corrected Fᵥ/Fₘ?"
+      ],
+      "options": [
+        [
+          "0.67",
+          "0.67"
+        ],
+        [
+          "0.75",
+          "0.75"
+        ],
+        [
+          "0.78",
+          "0.78"
+        ]
+      ],
+      "why": [
+        "扣除背景后 F₀ 为 200，Fₘ 为 800，故 Fᵥ/Fₘ = 600/800。相同的背景在分子里会抵消，分母仍要校正。",
+        "Subtracting the background gives F₀ = 200 and Fₘ = 800, so Fᵥ/Fₘ = 600/800. The additive background cancels in the numerator but remains in the denominator unless corrected."
+      ],
+      "correct": 1
+    }
+  ],
+  "probe": [
+    {
+      "case": [
+        "预计水样 pH 在 7.8 到 8.6 之间。仪器要求两点校准中包含 pH 7，另一点应如何选？",
+        "The sample pH is expected to be 7.8–8.6. The meter requires pH 7 as one calibration point. Which second point should you choose?"
+      ],
+      "options": [
+        [
+          "pH 4 标准液",
+          "A pH 4 standard"
+        ],
+        [
+          "pH 10 标准液",
+          "A pH 10 standard"
+        ],
+        [
+          "一份待测水样",
+          "A portion of the unknown sample"
+        ]
+      ],
+      "why": [
+        "pH 7 和 10 分别位于预期范围两侧，可在校准区间内读数。待测水样的 pH 未知，不能充当校准标准。",
+        "The pH 7 and 10 buffers bracket the expected range. An unknown sample cannot serve as a calibration standard."
+      ],
+      "correct": 1
+    },
+    {
+      "case": [
+        "缓冲液标签写着 6.86，仪器却提示确认 7.00。两者标注的参考温度相同。应先做什么？",
+        "The buffer is labelled 6.86, but the meter asks you to confirm 7.00 at the same reference temperature. What should you do first?"
+      ],
+      "options": [
+        [
+          "接受 7.00，视为正常舍入",
+          "Accept 7.00 as a rounded value."
+        ],
+        [
+          "把两者平均后手动输入",
+          "Enter the average manually."
+        ],
+        [
+          "核对仪器选用的缓冲液系列",
+          "Check the selected buffer set."
+        ]
+      ],
+      "why": [
+        "不同缓冲液系列有不同的标称值。应使仪器里的系列与实际标准液一致，再按对应温度校准。",
+        "Buffer sets use different nominal values. Match the selected set to the actual standards and use values appropriate to the calibration temperature."
+      ],
+      "correct": 2
+    },
+    {
+      "case": [
+        "校准完 pH 7 后，探头和校准杯里还残留不少缓冲液。转到 pH 10 前，哪种处理更合适？",
+        "After the pH 7 point, buffer remains on the probe and in the cup. What should you do before the pH 10 point?"
+      ],
+      "options": [
+        [
+          "按说明清洗并用少量新缓冲液润洗，再换新液校准",
+          "Rinse as directed, condition with a little fresh buffer, then calibrate in a new portion."
+        ],
+        [
+          "直接补入 pH 10 缓冲液至原刻度",
+          "Top up to the mark with pH 10 buffer."
+        ],
+        [
+          "把探头直接插入 pH 10 储液瓶",
+          "Dip the probe directly into the pH 10 stock bottle."
+        ]
+      ],
+      "why": [
+        "残液会改变下一份标准液的组成。分装、润洗并更换新液，也能避免污染整瓶缓冲液。",
+        "Residue changes the composition of the next standard. Use separate portions for rinsing and calibration to protect the stock solution."
+      ],
+      "correct": 0
+    },
+    {
+      "case": [
+        "电极放入水样后，屏幕依次显示 pH 7.45、7.62、7.76，稳定标志还没出现。应如何记录？",
+        "After immersion, pH rises from 7.45 to 7.62 to 7.76. The stability indicator is still off. What should you record?"
+      ],
+      "options": [
+        [
+          "立即记下第三个值",
+          "Record the third reading immediately."
+        ],
+        [
+          "把三个数平均后记作稳定值",
+          "Report the mean of the three as a stable reading."
+        ],
+        [
+          "等到读数稳定，持续漂移则排查原因",
+          "Wait for stability and investigate persistent drift."
+        ]
+      ],
+      "why": [
+        "若电极仍在响应，连续几个读数可能朝同一方向变化。把它们平均不能消除这种偏差。",
+        "A sensor that is still responding can give a series of readings that drift in one direction. Averaging them does not remove that bias."
+      ],
+      "correct": 2
+    },
+    {
+      "case": [
+        "一台多参数仪的温度探头明显偏高，盐度由电导率和温度计算。应先核对哪一项？",
+        "A multiparameter meter reports an implausibly high temperature. It calculates salinity from conductivity and temperature. What should you verify first?"
+      ],
+      "options": [
+        [
+          "用可靠温度计核对水温和探头示值",
+          "Compare the temperature reading with a reliable thermometer."
+        ],
+        [
+          "用 pH 7 缓冲液校准盐度",
+          "Calibrate salinity with pH 7 buffer."
+        ],
+        [
+          "将温度固定为 25 °C 后记录盐度",
+          "Fix the temperature at 25 °C and record salinity."
+        ]
+      ],
+      "why": [
+        "温度参与盐度换算。温度输入有误时，即使电导率读数可靠，计算的盐度也可能偏离实际值。",
+        "Temperature enters the salinity calculation. An incorrect temperature can distort salinity even when conductivity is measured correctly."
+      ],
+      "correct": 0
+    },
+    {
+      "case": [
+        "用带排气孔的电导池测盐度时，读数时高时低，测量孔内能看到气泡。下一步应做什么？",
+        "Salinity fluctuates and bubbles are visible inside the vented conductivity cell. What should you do next?"
+      ],
+      "options": [
+        [
+          "把探头提至排气孔露出水面后读数",
+          "Lift the vents above water before reading."
+        ],
+        [
+          "按说明浸没排气孔，轻移探头排出气泡",
+          "Submerge the vents as directed and gently dislodge the bubbles."
+        ],
+        [
+          "保留气泡，取波动范围的中点",
+          "Leave the bubbles and use the midrange value."
+        ]
+      ],
+      "why": [
+        "气泡会占据本应由水填满的测量空间，改变导电通路。排气后等示值稳定再读数。",
+        "Bubbles displace water inside the cell and alter the conductive path. Remove them and allow the reading to settle."
+      ],
+      "correct": 1
+    },
+    {
+      "case": [
+        "电导率标准液标签为 1,413 μS/cm，仪器同一参考温度下的输入单位是 mS/cm。应输入多少？",
+        "A conductivity standard is labelled 1,413 µS/cm. The meter expects mS/cm at the same reference temperature. What value should you enter?"
+      ],
+      "options": [
+        [
+          "1.413",
+          "1.413"
+        ],
+        [
+          "14.13",
+          "14.13"
+        ],
+        [
+          "1,413",
+          "1,413"
+        ]
+      ],
+      "why": [
+        "1 mS/cm 等于 1,000 μS/cm。看清屏幕上的单位后，把 1,413 除以 1,000。",
+        "One mS/cm equals 1,000 µS/cm. The meter therefore needs 1,413 divided by 1,000."
+      ],
+      "correct": 0
+    },
+    {
+      "case": [
+        "同一水样在 17 °C 下显示两列数据，一列是实测电导率，另一列折算到 25 °C。两列数值不同说明什么？",
+        "At 17 °C, a meter reports both raw conductivity and conductivity referenced to 25 °C. What does a difference between the columns mean?"
+      ],
+      "options": [
+        [
+          "折算值可直接当作盐度",
+          "The corrected value is the salinity."
+        ],
+        [
+          "两个数的温度基准不同",
+          "The values have different temperature references."
+        ],
+        [
+          "其中一列一定校准错误",
+          "One channel must be miscalibrated."
+        ]
+      ],
+      "why": [
+        "电导率随温度变化。跨站点比较前，先确认两列是否经过温度补偿，以及参考温度和补偿方式是否一致。",
+        "Conductivity varies with temperature. Before comparing sites, check the compensation method and reference temperature used for each column."
+      ],
+      "correct": 1
+    },
+    {
+      "case": [
+        "仪器输出的是 PSS-78 实用盐度 32。整理结果时，哪种写法保留了原始测量含义？",
+        "A meter reports 32 on the Practical Salinity Scale of 1978. Which entry preserves the original meaning?"
+      ],
+      "options": [
+        [
+          "每升含盐 32 g",
+          "32 g of salt per litre"
+        ],
+        [
+          "电导率 32 mS/cm",
+          "Conductivity of 32 mS/cm"
+        ],
+        [
+          "实用盐度 32（PSS-78）",
+          "Practical salinity 32 (PSS-78)"
+        ]
+      ],
+      "why": [
+        "实用盐度根据电导率比等信息计算，是无量纲的量。不能直接给这个数字加上质量浓度或电导率单位。",
+        "Practical salinity is a dimensionless value derived from conductivity ratios and related measurements. It cannot be relabelled as mass concentration or conductivity."
+      ],
+      "correct": 2
+    }
+  ],
+  "oxygen": [
+    {
+      "case": [
+        "在海拔较高的站点，仪器要求手动输入校准地点的实际气压。应该选哪一个值？",
+        "At a high-elevation site, the meter requests the actual pressure at the calibration location. Which value should you enter?"
+      ],
+      "options": [
+        [
+          "现场气压计测得的绝对气压",
+          "Absolute pressure measured on site"
+        ],
+        [
+          "天气应用显示的海平面修正气压",
+          "Sea-level pressure from a weather app"
+        ],
+        [
+          "标准大气压 101.325 kPa",
+          "Standard pressure of 101.325 kPa"
+        ]
+      ],
+      "why": [
+        "当地空气中的氧分压取决于当地实际气压。天气预报中的海平面修正值已经消除了海拔影响。",
+        "The local oxygen partial pressure depends on the actual pressure at the site. Weather reports often adjust pressure to sea level, removing the effect of altitude."
+      ],
+      "correct": 0
+    },
+    {
+      "case": [
+        "说明书要求在水蒸气饱和的空气中做单点校准。按这种模式，感测面应放在哪里？",
+        "For a one-point calibration in water-saturated air, where should the sensing surface be?"
+      ],
+      "options": [
+        [
+          "完全浸在校准杯的水中",
+          "Fully submerged in the cup water"
+        ],
+        [
+          "在杯内水面上方的饱和湿空气中",
+          "Above the water in the humid, saturated headspace"
+        ],
+        [
+          "在敞开的干燥空杯中",
+          "In an open, dry cup"
+        ]
+      ],
+      "why": [
+        "这里需要的是水蒸气饱和的空气。用空气饱和的水做校准属于另一种方法，要按仪器指定的模式准备。",
+        "This mode uses air saturated with water vapour. Calibration in air-saturated water is a separate method with its own preparation requirements."
+      ],
+      "correct": 1
+    },
+    {
+      "case": [
+        "将探头从暖空气移入较冷的水中后，温度读数仍在下降。哪一个溶氧读数最适合记录？",
+        "After the probe moves from warm air to cold water, its temperature reading keeps falling. Which dissolved oxygen reading should you log?"
+      ],
+      "options": [
+        [
+          "刚浸入时显示的第一个值",
+          "The first reading after immersion"
+        ],
+        [
+          "降温过程中的最高值",
+          "The maximum during cooling"
+        ],
+        [
+          "温度与溶氧读数都稳定后的值",
+          "The value once both temperature and oxygen stabilise"
+        ]
+      ],
+      "why": [
+        "温度影响氧的溶解度和仪器补偿。探头还没与水温平衡时，即使数值变化很慢，也应先确认两项都稳定。",
+        "Temperature affects oxygen solubility and instrument compensation. Wait for both readings to stabilise as the probe comes to thermal equilibrium."
+      ],
+      "correct": 2
+    },
+    {
+      "case": [
+        "测海水时，溶氧仪仍使用淡水的盐度设置。若测得的氧分压和温度都正确，换算出的 mg/L 通常会怎样？",
+        "A meter uses a freshwater salinity setting for seawater. If oxygen partial pressure and temperature are correct, what is the likely effect on mg/L?"
+      ],
+      "options": [
+        [
+          "偏低",
+          "Too low"
+        ],
+        [
+          "偏高",
+          "Too high"
+        ],
+        [
+          "不受影响",
+          "No effect"
+        ]
+      ],
+      "why": [
+        "在相同温度和氧分压下，海水中氧的平衡浓度较低。按淡水换算，会高估实际的溶氧浓度。",
+        "At the same temperature and oxygen partial pressure, oxygen is less soluble in seawater. Using the freshwater conversion overestimates its concentration."
+      ],
+      "correct": 1
+    },
+    {
+      "case": [
+        "两杯淡水分别为 10 °C 和 25 °C，均与同一气压下的空气达到平衡。哪一杯的溶氧浓度更高？",
+        "Two freshwater samples at 10 °C and 25 °C equilibrate with air at the same pressure. Which has more dissolved oxygen in mg/L?"
+      ],
+      "options": [
+        [
+          "10 °C 的水",
+          "The 10 °C sample"
+        ],
+        [
+          "25 °C 的水",
+          "The 25 °C sample"
+        ],
+        [
+          "两杯相同",
+          "Both are equal."
+        ]
+      ],
+      "why": [
+        "两杯水都处于空气饱和状态，但低温水的氧溶解度更高。相同饱和度可以对应不同的 mg/L。",
+        "Both samples are air-saturated. Oxygen is more soluble in colder water, so the same percent saturation can correspond to different concentrations."
+      ],
+      "correct": 0
+    },
+    {
+      "case": [
+        "一支稳态极谱式溶氧探头在水流停止后示值缓慢下降，旁边的光学探头读数稳定。先查什么？",
+        "A steady-state polarographic probe reads progressively lower after flow stops. An adjacent optical probe remains stable. What should you check first?"
+      ],
+      "options": [
+        [
+          "温度补偿的参考值是否为 25 °C",
+          "Whether the temperature reference is 25 °C"
+        ],
+        [
+          "两支探头的显示精度是否相同",
+          "Whether both displays show the same number of decimals"
+        ],
+        [
+          "极谱探头膜面水流是否满足要求",
+          "Whether flow across the polarographic membrane is adequate"
+        ]
+      ],
+      "why": [
+        "稳态极谱探头测量时会消耗氧气，膜面水流不足可能导致局部氧浓度下降。光学探头通常没有这种耗氧造成的流速要求。",
+        "A steady-state polarographic probe consumes oxygen and can deplete it near the membrane if flow is insufficient. Optical sensors generally lack this oxygen-consumption requirement."
+      ],
+      "correct": 2
+    },
+    {
+      "case": [
+        "要记录池塘某一深度当时的溶氧。下列读数中，哪一个最能代表目标水层？",
+        "You need the dissolved oxygen at a particular pond depth and time. Which reading best represents that layer?"
+      ],
+      "options": [
+        [
+          "探头在目标深度稳定后的原位读数",
+          "A stable in-place reading at the target depth"
+        ],
+        [
+          "取回水样后敞口静置的读数",
+          "A reading after leaving a collected sample open"
+        ],
+        [
+          "把水样倒入浅盘搅匀后的读数",
+          "A reading after mixing the water in a shallow tray"
+        ]
+      ],
+      "why": [
+        "转移、升温和接触空气都可能改变水样的溶氧。记录现场深度、时间和温度，有助于复查读数。",
+        "Transfer, warming and exposure to air can alter dissolved oxygen. Record the depth, time and temperature with the in-place reading."
+      ],
+      "correct": 0
+    },
+    {
+      "case": [
+        "午后池水的空气饱和度稳定在 115%，仍在仪器量程内。怎样处理这条记录？",
+        "An afternoon pond reading holds at 115% air saturation, within the meter range. How should you handle it?"
+      ],
+      "options": [
+        [
+          "把超过 100% 的部分截去",
+          "Cap the reading at 100%."
+        ],
+        [
+          "直接判为校准失败并删除",
+          "Discard it as a calibration failure."
+        ],
+        [
+          "保留原值，核查校准与环境条件并复测",
+          "Retain it, verify calibration and conditions, then repeat."
+        ]
+      ],
+      "why": [
+        "100% 对应与空气平衡时的浓度。水体可暂时过饱和，单凭超过 100% 不能判定仪器失准。",
+        "A value of 100% represents equilibrium with air. Water can become temporarily supersaturated, so a higher value alone does not establish calibration failure."
+      ],
+      "correct": 2
+    },
+    {
+      "case": [
+        "检查覆膜式电化学溶氧探头时，发现膜下有气泡，膜面也有褶皱。正式测量前应怎样处理？",
+        "A membrane-covered electrochemical oxygen probe has a bubble beneath the membrane and a visible wrinkle. What should you do before measuring?"
+      ],
+      "options": [
+        [
+          "只擦干膜外的水滴，继续测量",
+          "Dry the outer surface and proceed."
+        ],
+        [
+          "按说明维护膜组件，再核查校准",
+          "Service the membrane assembly as directed and verify calibration."
+        ],
+        [
+          "多读几次，用平均值抵消影响",
+          "Average several readings to cancel the effect."
+        ]
+      ],
+      "why": [
+        "膜下气泡和褶皱可能影响氧的传递。应先恢复膜组件的正常状态，再确认仪器响应。",
+        "Bubbles beneath the membrane and wrinkles can disrupt oxygen transport. Restore the membrane assembly and verify the sensor response before use."
+      ],
+      "correct": 1
+    }
+  ],
+  "quantum": [
+    {
+      "case": [
+        "灯从斜上方照射，要测水平台面接收到的光合光子通量密度（PPFD）。平面探头应怎样放？",
+        "A lamp shines at an angle. To measure photosynthetic photon flux density (PPFD) on a horizontal bench, how should you position a flat sensor?"
+      ],
+      "options": [
+        [
+          "转动探头，直到读数最大",
+          "Rotate it until the reading peaks."
+        ],
+        [
+          "感光面与台面平行并朝上",
+          "Keep the sensing face level and facing up."
+        ],
+        [
+          "感光面垂直于台面，朝向灯具",
+          "Hold the sensing face vertical toward the lamp."
+        ]
+      ],
+      "why": [
+        "测量平面决定入射角。把探头对准灯具得到的是另一个平面上的读数，不能代表水平台面。",
+        "The measuring plane determines the angle of incidence. A sensor tilted towards the lamp measures a different plane from the horizontal bench."
+      ],
+      "correct": 1
+    },
+    {
+      "case": [
+        "探头固定后，观察者俯身读数时 PPFD 从 180 降到 120，站直后恢复。最先应排查什么？",
+        "With the sensor fixed, PPFD drops from 180 to 120 as the observer leans over and recovers when they stand back. What should you check first?"
+      ],
+      "options": [
+        [
+          "身体或手臂是否遮挡了入射光",
+          "Whether the observer blocks incident light"
+        ],
+        [
+          "灯具是否因长期使用而衰减",
+          "Whether the lamp has aged"
+        ],
+        [
+          "仪器的标定系数是否长期漂移",
+          "Whether the calibration factor has drifted over time"
+        ]
+      ],
+      "why": [
+        "读数随观察者的位置立即变化，提示可能有人为遮光。保持探头位置不变，避开光路再读数。",
+        "A change that follows the observer’s movement suggests shading. Keep the detector fixed and read it from outside the light path."
+      ],
+      "correct": 0
+    },
+    {
+      "case": [
+        "同一台面上四块等面积区域的代表点分别测得 80、120、160、240 μmol·m⁻²·s⁻¹。估计整个台面的平均 PPFD 应取多少？",
+        "Representative points in four equal areas read 80, 120, 160 and 240 µmol m⁻² s⁻¹. What is the estimated mean PPFD over the surface?"
+      ],
+      "options": [
+        [
+          "160 μmol·m⁻²·s⁻¹",
+          "160 µmol m⁻² s⁻¹"
+        ],
+        [
+          "240 μmol·m⁻²·s⁻¹",
+          "240 µmol m⁻² s⁻¹"
+        ],
+        [
+          "150 μmol·m⁻²·s⁻¹",
+          "150 µmol m⁻² s⁻¹"
+        ]
+      ],
+      "why": [
+        "各点代表面积相同，可计算算术平均值，即 600 ÷ 4 = 150。最大值和最小值的中点没有利用全部测量信息。",
+        "Each point represents the same area, so the mean is 600 ÷ 4 = 150. Averaging only the highest and lowest readings ignores the other two areas."
+      ],
+      "correct": 2
+    },
+    {
+      "case": [
+        "白光灯和红蓝灯下的照度计均显示 5,000 lx。能据此认为两处的 PPFD 相同吗？",
+        "A lux meter reads 5,000 lx under both white and red-blue lamps. Does that establish equal PPFD?"
+      ],
+      "options": [
+        [
+          "可以，照度相同就对应相同的光子通量密度",
+          "Yes, equal illuminance implies equal photon flux density."
+        ],
+        [
+          "不能，换算关系受光谱影响",
+          "No, conversion depends on the spectrum."
+        ],
+        [
+          "可以，只需对两者使用同一个日光系数",
+          "Yes, apply the same daylight factor to both."
+        ]
+      ],
+      "why": [
+        "照度按人眼的光谱敏感度加权，PPFD 按指定波段内的光子数计算。光谱变化时，固定换算系数可能失效。",
+        "Lux weights light by human visual sensitivity. PPFD counts photons in a defined band, so one conversion factor may fail across spectra."
+      ],
+      "correct": 1
+    },
+    {
+      "case": [
+        "有 365、660 和 730 nm 三种窄带光源，按常规 400–700 nm 的 PPFD 定义，哪一种波长计入读数？",
+        "For narrow-band sources at 365, 660 and 730 nm, which wavelength falls inside the conventional 400–700 nm PPFD band?"
+      ],
+      "options": [
+        [
+          "365 nm",
+          "365 nm"
+        ],
+        [
+          "730 nm",
+          "730 nm"
+        ],
+        [
+          "660 nm",
+          "660 nm"
+        ]
+      ],
+      "why": [
+        "660 nm 红光在该波段内。365 nm 紫外光和 730 nm 远红光在范围外，比较仪器前要核对探头的波段定义。",
+        "Red light at 660 nm lies within the band. Ultraviolet at 365 nm and far-red at 730 nm fall outside it, so check the spectral range before comparing sensors."
+      ],
+      "correct": 2
+    },
+    {
+      "case": [
+        "某防水探头的说明书要求水下原始值乘以 1.25。记录仪已自动完成这项校正，显示 100 μmol·m⁻²·s⁻¹。应填入水下 PPFD 栏的数值是多少？",
+        "A waterproof sensor requires a factor of 1.25 on raw underwater readings. The logger has already applied it and displays 100 µmol m⁻² s⁻¹. What value should you report for underwater PPFD?"
+      ],
+      "options": [
+        [
+          "100",
+          "100"
+        ],
+        [
+          "125",
+          "125"
+        ],
+        [
+          "80",
+          "80"
+        ]
+      ],
+      "why": [
+        "浸没效应会改变探头的光学响应，校正系数取决于型号。屏幕已经显示校正值，再乘一次会高估 PPFD。",
+        "Immersion changes the optical response, and the correction depends on the model. Applying the factor again to the corrected display would overestimate PPFD."
+      ],
+      "correct": 0
+    },
+    {
+      "case": [
+        "沿海站点同一光源下的读数逐渐降低，探头白色扩散片上有盐渍。先做哪项检查？",
+        "At a coastal station, readings under a reference lamp decline and salt deposits cover the white diffuser. What should you do first?"
+      ],
+      "options": [
+        [
+          "直接调大标定系数补回差值",
+          "Increase the calibration factor to restore the old value."
+        ],
+        [
+          "按说明清洁扩散片，再在相同条件下复测",
+          "Clean the diffuser as directed and repeat under the same conditions."
+        ],
+        [
+          "把探头向灯具倾斜至历史读数",
+          "Tilt the sensor towards the lamp to recover the old value."
+        ]
+      ],
+      "why": [
+        "盐渍可能遮挡入射光。清洁后保持灯距和朝向不变，才便于判断读数偏低是否与污染有关。",
+        "Salt deposits can block incident light. Keep distance and orientation fixed when retesting so that the effect of cleaning can be assessed."
+      ],
+      "correct": 1
+    },
+    {
+      "case": [
+        "两台光源的 PPFD 均为 200 μmol·m⁻²·s⁻¹，一台偏红，另一台偏蓝。仅凭这两个读数，可以确定什么？",
+        "A red-rich source and a blue-rich source both deliver 200 µmol m⁻² s⁻¹. What do these readings alone establish?"
+      ],
+      "options": [
+        [
+          "每平方米接收的辐射功率相同",
+          "The radiant power per square metre is equal."
+        ],
+        [
+          "样品每秒吸收的光子数相同",
+          "The samples absorb equal numbers of photons per second."
+        ],
+        [
+          "测量平面单位面积每秒接收的波段内光子数相同",
+          "Equal numbers of in-band photons reach each square metre per second."
+        ]
+      ],
+      "why": [
+        "PPFD 描述入射光子通量密度。光子能量取决于波长，样品吸收比例也可能随波长变化。",
+        "PPFD describes incident photon flux density. Photon energy varies with wavelength, as can the fraction absorbed by the sample."
+      ],
+      "correct": 2
+    },
+    {
+      "case": [
+        "记录仪导出 3 个连续时段的平均 PPFD 和各自时长，时长分别为 10、20、30 分钟。怎样求这 1 小时的平均 PPFD？",
+        "A logger exports mean PPFD for three consecutive intervals lasting 10, 20 and 30 minutes. How should you find the hourly mean?"
+      ],
+      "options": [
+        [
+          "将各段均值按对应时长加权平均",
+          "Weight the three means by their durations."
+        ],
+        [
+          "把三个均值相加后除以 3",
+          "Sum the three means and divide by 3."
+        ],
+        [
+          "把三个均值相加后除以 60",
+          "Sum the three means and divide by 60."
+        ]
+      ],
+      "why": [
+        "各时段的权重依次为 10/60、20/60、30/60。直接平均会给每个时段相同权重，无法反映本题的时长差异。",
+        "The time weights are 10/60, 20/60 and 30/60. A simple mean gives equal weight to each interval regardless of its length."
+      ],
+      "correct": 0
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+.study .wrap{grid-template-columns:1.15fr 1fr;gap:4.6%;align-items:stretch}
+.study .wrap>div:first-child{display:flex;flex-direction:column;justify-content:center}
+.study .equipment button{gap:11px;min-height:clamp(54px,4.05vw,74px);padding-block:9px}
+.study .equipment button .ico:first-child{width:27px;height:29px}
+.study .equipment button .ico:last-child{flex:none;width:16px}
+.study .equipment button{font-size:clamp(15px,1.08vw,18px)}
+.study .equipment{column-gap:clamp(18px,1.7vw,32px)}
+.study .actions{gap:clamp(15px,1.75vw,32px)}
+.study .title{margin-bottom:21px}
+.simPreview{height:100%;display:flex;flex-direction:column;overflow:hidden;background:radial-gradient(ellipse at 40% 10%,#13534a,#083533 58%,#072e31);border-radius:9px;box-shadow:0 12px 32px #083e2f16;padding-inline:clamp(22px,2vw,40px);color:#e6f4ec}
+.simPreview .demo{padding:clamp(14px,1.3vw,27px) 0 20px;box-shadow:none;display:flex;flex-direction:column;background:none;flex:1;justify-content:space-between}
+.quickTabs{padding:17px 0 13px;border-bottom:1px solid #8fc4b345;gap:8px}
+.quickTabs>span{font-weight:550;display:flex;align-items:center;gap:9px;font-size:14px;letter-spacing:.03em;color:#cde6d8;white-space:nowrap}
+.quickTabs>span:before{content:"";width:6px;height:6px;background:#c3f48b;border-radius:100%;box-shadow:0 0 7px #c6ef819c}
+.quickTabs .flex{gap:4px}
+.quickTabs button{font-size:14px;padding:5px 14px;border-radius:60px;line-height:1.5;color:#d9ede2;white-space:nowrap}
+.quickTabs button:hover{background:#236256}
+.quickTabs button[aria-pressed=true]{background:#c3ee97;color:#0b4033;font-weight:600}
+.demo.labMini:not(.simPreview .demo){padding:24px 30px;background:radial-gradient(ellipse at 38% 11%,#15504a,#073834 58%,#072d30)}
+.miniH{gap:12px}
+.labMini .miniH b{font:700 22px/1.4 var(--serif)}
+.miniH small{font-size:14px;font-variant-numeric:tabular-nums;color:#cae4d7}
+.benchDiagram{display:grid;grid-template-columns:49% minmax(0,1fr);align-items:center;gap:5%;min-height:clamp(155px,12.5vw,225px);margin-top:5px}
+.scaleArt,#beadArt{height:clamp(141px,11.7vw,215px);display:flex;align-items:center;justify-content:center}
+.scaleArt svg{display:block;width:100%;filter:drop-shadow(0 8px 8px #01191863)}
+#beadArt svg{display:block;width:auto;max-width:100%}
+.massText{display:flex;flex-direction:column;gap:3px;font-size:14px;line-height:1.5;color:#cae2d7}
+.massText output{font:normal clamp(33px,2.9vw,54px)/1.27 Georgia,"Times New Roman",serif;font-variant-numeric:tabular-nums;color:#d6ff9e;white-space:nowrap}
+.massText output small{font-size:.68em;color:inherit}
+.massText b{font-weight:500}
+.miniChoice,.miniSlider label,.miniSlider label b{font-size:14px;color:#d0eadc}
+.miniChoice{margin:10px 0 12px;gap:10px}
+.inlineSwitch{display:inline-flex;border:1px solid #689e8e9e;border-radius:5px;overflow:hidden}
+.inlineSwitch button{font-size:14px;padding:5px 15px;line-height:1.5;color:#bddece}
+.inlineSwitch button+button{border-left:1px solid #689e8e9e}
+.inlineSwitch button:hover{color:white;background:#397362}
+.inlineSwitch [aria-pressed=true]{color:#eeffcb;background:#35735f}
+.miniSlider label b{font-variant-numeric:tabular-nums;font-size:16px}
+.miniSlider input{margin:5px 0 8px}
+.miniTips{font-size:14px;color:#c2dfd3;text-wrap:pretty;line-height:1.55}
+.demo .odLaunch{margin-top:14px;padding-top:12px}
+.demo .odLaunch svg{flex-shrink:0}
+.simPreview .beam{padding:32px 0}
+.simPreview .beam .tube{height:84px;width:56px}
+.simPreview .beam output{font-size:26px;min-width:130px}
+.inner .labMini .benchDiagram{grid-template-columns:1fr 1fr;max-width:520px;margin-inline:auto}
+.inner .labMini{margin-bottom:18px}
+.directory button,.practiceGrid aside button{padding:10px 12px;gap:12px}
+.directory button .ico,.practiceGrid aside button .ico{flex:none}
+.practiceTitle{margin-bottom:17px;gap:15px}
+.practiceTitle h3{font:700 clamp(23px,1.85vw,33px)/1.32 var(--serif)}
+.practiceTitle small{font-size:15px;color:#376859}
+.practiceGrid aside h2{margin-bottom:15px;font-size:29px}
+.lessonName strong{font-size:clamp(20px,1.58vw,28px)}
+.practiceGrid{gap:6%;grid-template-columns:30% 1fr}
+.practiceGrid .currentExercise{position:sticky;top:calc(var(--head) + 16px)}
+.labFilters .filter{gap:7px}
+.learning .subtle,.labFilters .subtle{white-space:nowrap}
+.labFilters .filter button{padding:9px clamp(12px,1.32vw,25px)}
+.instrument svg,.device svg{display:block}
+.instrument svg:not(.ico){max-height:100%}
+.instrument .fig{font-weight:500}
+.study .quickTabs button:focus-visible,.demo button:focus-visible,.demo input:focus-visible{outline:2px solid #c4f48c;outline-offset:-2px}
+html[lang=en] .study .quickTabs button{font-size:14px;padding-inline:10px}
+html[lang=en] .study .equipment button{font-size:clamp(14px,1.02vw,17px);gap:9px}
+html[lang=en] .study .actions{gap:18px}
+html[lang=en] .study .actions .link{font-size:14px}
+html[lang=en] .labFilters .filter button{font-size:15px;padding-inline:clamp(10px,1.04vw,24px)}
+@media(max-width:1280px){
+ .study .wrap{gap:3.5%;grid-template-columns:1.12fr 1fr}
+ .study .equipment{column-gap:16px}
+ .study .equipment button{font-size:15px;gap:9px}
+ .study .equipment button .ico:first-child{width:24px}
+ .labFilters .filter{gap:4px}
+ html[lang=en] .study .quickTabs button{padding-inline:8px}
+}
+@media(max-width:1140px){
+ .study .equipment button{font-size:14px}
+ .massText output{font-size:30px}
+ .quickTabs button{padding-inline:10px}
+ html[lang=en] .quickTabs>span{font-size:13px}
+ html[lang=en] .study .quickTabs button{font-size:13px;padding-inline:7px}
+ html[lang=en] .labFilters .filter button{font-size:14px;padding-inline:10px}
+ html[lang=en] .study .actions{gap:13px}
+ html[lang=en] .study .equipment button{font-size:13px}
+}
+@media(max-height:735px){.practiceGrid .currentExercise{position:static}}

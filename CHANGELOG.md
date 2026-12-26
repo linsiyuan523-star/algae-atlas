@@ -4,6 +4,11 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+
+- Added the bilingual desktop website, team resource collection and interactive laboratory lessons, including 12 instrument simulations and 120 practice questions. Existing mobile entry pages and published details remain available.
+- Featured the team's own light micrograph of *Oocystis* sp. on the homepage, with attribution and a full-field view in image credits.
+
 ### Fixed
 
 - Allowed team-news drafts to use a localized Chinese byline and publish without a source URL, verified-source approval, or disclosure approval.

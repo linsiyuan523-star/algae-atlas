@@ -1,0 +1,308 @@
+{
+  "spec": {
+    "signal": [
+      "光密度 OD",
+      "Optical density (OD)"
+    ],
+    "principle": [
+      "分光光度计比较透过样品和参比的光强。在细胞悬液中，色素吸收和颗粒散射都会使到达检测器的光减弱。光密度与细胞数的对应关系会随细胞大小、形态和色素含量而变。",
+      "A spectrophotometer compares the light transmitted through a sample with that transmitted through a reference. In a cell suspension, both pigment absorption and particle scattering reduce the light reaching the detector. How OD relates to cell count depends on cell size, shape and pigmentation."
+    ],
+    "case": [
+      "使用相同的参比、波长和光程，甲、乙两种藻的 OD 分别为 0.40 和 0.60。没有对应的细胞计数，能判断什么？",
+      "Algal species A and B give OD readings of 0.40 and 0.60, respectively, with the same reference, wavelength and path length. Without cell counts, what can we conclude?"
+    ],
+    "options": [
+      [
+        "乙的细胞密度高 50%",
+        "B has 50% more cells per unit volume."
+      ],
+      [
+        "乙透过的光更少",
+        "B transmits less light."
+      ],
+      [
+        "乙的干重浓度高 50%",
+        "B has 50% more dry mass per unit volume."
+      ]
+    ],
+    "correct": 1,
+    "why": [
+      "在相同参比下，OD 越大，透射光越弱。两种藻的光学性质可能不同，OD 的比值不能直接换算成细胞密度或干重浓度之比。",
+      "With the same reference, a higher OD means less transmitted light. The species may differ in their optical properties, so their OD ratio alone gives neither their cell density ratio nor their dry mass ratio."
+    ],
+    "record": [
+      [
+        "测量波长",
+        "Wavelength"
+      ],
+      [
+        "光程与参比",
+        "Path length and reference"
+      ],
+      [
+        "样品种类与对应计数",
+        "Sample identity and paired cell count"
+      ]
+    ],
+    "ref": [
+      "Estimating Biomass and Vitality of Microalgae",
+      "https://www.mdpi.com/2073-4409/11/15/2455"
+    ]
+  },
+  "plate": {
+    "signal": [
+      "每孔吸光度 A",
+      "Absorbance per well (A)"
+    ],
+    "principle": [
+      "酶标仪测吸光度时，光通常沿竖直方向穿过孔内液体，液层高度决定光程。对遵循比尔–朗伯定律的澄清溶液，在同一波长下，吸光度与浓度和光程的乘积成正比。",
+      "In absorbance mode, the light beam usually travels vertically through each well, so liquid depth determines the optical path length. For a clear solution that follows the Beer–Lambert law, absorbance at a given wavelength is proportional to concentration multiplied by path length."
+    ],
+    "case": [
+      "同一染料溶液在乙孔中的光程是甲孔的两倍。甲孔扣除空白后的吸光度为 0.24，读数在线性范围内，未作光程校正。乙孔预计读数是多少？",
+      "The same dye solution has twice the optical path length in well B as in well A. The blank-corrected absorbance in A is 0.24. Both readings are in the linear range, with no path length correction. What reading would you expect in B?"
+    ],
+    "options": [
+      [
+        "0.12",
+        "0.12"
+      ],
+      [
+        "0.24",
+        "0.24"
+      ],
+      [
+        "0.48",
+        "0.48"
+      ]
+    ],
+    "correct": 2,
+    "why": [
+      "浓度相同，乙孔光程加倍，吸光度也加倍。若把差异全归因于浓度，就会误判乙孔溶液更浓。",
+      "At equal concentration, twice the path length gives twice the absorbance. Attributing the difference entirely to concentration would make B appear more concentrated."
+    ],
+    "record": [
+      [
+        "读数模式与波长",
+        "Readout mode and wavelength"
+      ],
+      [
+        "孔板类型与孔内液量",
+        "Plate type and volume per well"
+      ],
+      [
+        "空白与光程校正状态",
+        "Blank and path length corrections"
+      ]
+    ],
+    "ref": [
+      "Molecular Devices · Microplate path length correction",
+      "https://www.moleculardevices.com/en/assets/app-note/br/optical-density-measurements-automatically-corrected-to-1-cm-pathlength-with-pathcheck-technology"
+    ]
+  },
+  "scope": {
+    "signal": [
+      "荧光通道像素值",
+      "Pixel intensity in a fluorescence channel"
+    ],
+    "principle": [
+      "荧光显微镜记录样品受激后发出的光在视野中的分布。像素值还受曝光、增益和背景影响。信号一旦超过探测器的记录上限，更强的光也只能得到同一个最大值。",
+      "A fluorescence microscope maps the light a specimen emits after excitation. Pixel values also depend on exposure, gain and background. Once the detector reaches its recording limit, stronger signals all receive the same maximum value."
+    ],
+    "case": [
+      "两张采集条件相同的 8 位原始图像中，两个细胞最亮的区域都已饱和，像素值均为 255。能否比较这两处的真实峰值？",
+      "In two raw 8-bit images acquired with identical settings, the brightest regions of both cells are saturated at 255. Can we compare their true peak intensities?"
+    ],
+    "options": [
+      [
+        "无法判断哪一处峰值更高",
+        "The peaks cannot be ranked."
+      ],
+      [
+        "两处真实峰值相等",
+        "The true peaks are equal."
+      ],
+      [
+        "饱和面积较大的一处峰值更高",
+        "The larger saturated area has the higher peak."
+      ]
+    ],
+    "correct": 0,
+    "why": [
+      "255 是这两张图像的记录上限。饱和面积反映有多少像素达到上限，无法说明最亮处超过上限多少。",
+      "255 is the highest value these images can store. The saturated area tells us how many pixels reached that limit, but it cannot tell us how far the peak exceeded it."
+    ],
+    "record": [
+      [
+        "激发光与检测通道",
+        "Excitation and detection channel"
+      ],
+      [
+        "曝光时间与增益",
+        "Exposure time and gain"
+      ],
+      [
+        "位深与饱和像素比例",
+        "Bit depth and fraction of saturated pixels"
+      ]
+    ],
+    "ref": [
+      "PLOS · Quantitative analysis of fluorescence microscopy images",
+      "https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1000603"
+    ]
+  },
+  "fluo": {
+    "signal": [
+      "光系统 II 最大光化学量子效率 Fᵥ/Fₘ",
+      "Maximum quantum yield of PSII photochemistry (Fᵥ/Fₘ)"
+    ],
+    "principle": [
+      "在充分暗适应的样品中，最低荧光 F₀ 与最大荧光 Fₘ 可用于估算光系统 II 的最大光化学量子效率，Fᵥ/Fₘ = (Fₘ − F₀) / Fₘ。光照后仍在持续的能量耗散也会压低这一比值。",
+      "In a dark-adapted sample, minimum fluorescence (F₀) and maximum fluorescence (Fₘ) give an estimate of the maximum quantum yield of photosystem II, Fᵥ/Fₘ = (Fₘ − F₀) / Fₘ. Energy dissipation that persists after light exposure can also lower this ratio."
+    ],
+    "case": [
+      "同一批样品中，甲组记录的 Fᵥ/Fₘ 为 0.72，乙组为 0.60。两组先前受光情况不同，暗适应记录不全。哪种解释最稳妥？",
+      "Two groups from the same batch have reported Fᵥ/Fₘ values of 0.72 and 0.60, respectively. Their prior light exposure differed, and dark adaptation records are incomplete. Which interpretation is best supported?"
+    ],
+    "options": [
+      [
+        "乙组光系统 II 已永久受损",
+        "Group B has suffered permanent PSII damage."
+      ],
+      [
+        "乙组读数较低，原因尚不确定",
+        "Group B has a lower reading, but the cause is uncertain."
+      ],
+      [
+        "乙组净固碳速率恰好低六分之一",
+        "Net carbon fixation in B is exactly one-sixth lower than in A."
+      ]
+    ],
+    "correct": 1,
+    "why": [
+      "暂时的能量耗散与光系统 II 损伤都可能使比值下降。仅凭这两个读数，既无法判断损伤能否恢复，也无法计算净固碳速率。",
+      "Both reversible energy dissipation and PSII damage can lower this ratio. These readings cannot establish permanent damage or reveal the net rate of carbon fixation."
+    ],
+    "record": [
+      [
+        "测量前的光照经历",
+        "Prior light exposure"
+      ],
+      [
+        "暗适应状态",
+        "Dark adaptation status"
+      ],
+      [
+        "最低与最大荧光原始值",
+        "Raw minimum and maximum fluorescence"
+      ]
+    ],
+    "ref": [
+      "Murchie & Lawson · Chlorophyll fluorescence analysis",
+      "https://pubmed.ncbi.nlm.nih.gov/23913954/"
+    ]
+  },
+  "centr": {
+    "signal": [
+      "转速 rpm 与相对离心力 RCF（×g）",
+      "Rotational speed (rpm) and relative centrifugal force (RCF, ×g)"
+    ],
+    "principle": [
+      "转速表示转子每分钟转动的圈数。相对离心力表示某一位置的离心加速度相当于重力加速度的多少倍，与该位置到转轴的距离成正比，与转速的平方成正比。",
+      "Rotational speed counts revolutions per minute. RCF expresses centrifugal acceleration at a given position as a multiple of gravitational acceleration. It is proportional to the distance from the rotation axis and to the square of the rotational speed."
+    ],
+    "case": [
+      "两台离心机的转速相同，乙转子管底到转轴的距离是甲的 1.5 倍。乙管底的 RCF 是甲的多少倍？",
+      "Two centrifuges run at the same rotational speed. The bottom of tube B is 1.5 times as far from the rotation axis as the bottom of tube A. What is the ratio of RCF at B to RCF at A?"
+    ],
+    "options": [
+      [
+        "1 倍",
+        "1"
+      ],
+      [
+        "2.25 倍",
+        "2.25"
+      ],
+      [
+        "1.5 倍",
+        "1.5"
+      ]
+    ],
+    "correct": 2,
+    "why": [
+      "两台仪器转速相同，管底 RCF 之比就等于半径之比。这个倍数描述离心场强度，不能据此推断回收量也增加了 50%。",
+      "At equal speed, the RCF ratio equals the radius ratio. This describes the centrifugal field and does not imply a 50% gain in material recovered."
+    ],
+    "record": [
+      [
+        "转子型号",
+        "Rotor model"
+      ],
+      [
+        "转速及单位",
+        "Speed and units"
+      ],
+      [
+        "半径对应位置与 RCF",
+        "Radial position and corresponding RCF"
+      ]
+    ],
+    "ref": [
+      "Beckman Coulter · Relative centrifugal field",
+      "https://www.beckman.com/resources/technologies/centrifugation/principles/relative-centrifugal-field"
+    ]
+  },
+  "probe": {
+    "signal": [
+      "酸碱度 pH 与盐度",
+      "pH and salinity"
+    ],
+    "principle": [
+      "pH 是氢离子活度的负常用对数。电导式盐度计则根据水的导电能力和温度估算盐度。水中二氧化碳的变化可使 pH 明显波动，即使盐度几乎不变。",
+      "pH is the negative base-10 logarithm of hydrogen ion activity. A conductivity-based salinity meter estimates salinity from electrical conductivity and temperature. Changes in dissolved carbon dioxide can shift pH even when salinity remains nearly constant."
+    ],
+    "case": [
+      "同一池塘、同一水深，清晨 pH 为 7.4，傍晚为 8.4，盐度读数相同。傍晚的氢离子活度相当于清晨的多少？",
+      "At the same depth in a pond, pH rises from 7.4 at dawn to 8.4 in the evening. Salinity readings are unchanged. How does evening hydrogen ion activity compare with its dawn value?"
+    ],
+    "options": [
+      [
+        "约为清晨的十分之一",
+        "About one-tenth as high."
+      ],
+      [
+        "与清晨相同",
+        "The same as at dawn."
+      ],
+      [
+        "约为清晨的十倍",
+        "About ten times as high."
+      ]
+    ],
+    "correct": 0,
+    "why": [
+      "pH 升高 1 个单位，氢离子活度降至原来的十分之一。白天光合作用消耗二氧化碳可使 pH 升高，但两次读数无法单独确定变化的原因。",
+      "A one-unit rise in pH means a tenfold drop in hydrogen ion activity. Daytime photosynthesis can raise pH by consuming carbon dioxide, but the two readings alone cannot establish the cause."
+    ],
+    "record": [
+      [
+        "采样时间与水深",
+        "Sampling time and depth"
+      ],
+      [
+        "水温",
+        "Water temperature"
+      ],
+      [
+        "pH 标度与盐度报告方式",
+        "pH scale and salinity convention"
+      ]
+    ],
+    "ref": [
+      "US EPA · pH in lakes and rivers",
+      "https://www.epa.gov/system/files/documents/2021-07/parameter-factsheet_ph.pdf"
+    ]
+  }
+}
