@@ -44,7 +44,34 @@ async function verify() {
         assert.ok(html.includes('href="https://sycszy.icu'+url+'"'),url)
         assert.ok(html.includes('/team-web/site-') && html.includes('粤ICP备2026098454号'),url)
         assert.ok(html.includes('src="/team-assets/oocystis-mark.webp"'),url)
-        if(key==='feeds')assert.ok(html.includes('href="/'+locale+'/resources/copepods"'))
+        if(key==='feeds'){
+          for(const k of ['copepods','rotifers','cladocerans']){
+            assert.ok(html.includes('href="/'+locale+'/resources/'+k+'" data-open="'+k+'"'),k)
+          }
+        }
+        if(key==='rotifers'||key==='cladocerans'){
+          const frame=html.match(/<iframe class="candidateFrame" src="([^"]+)"/)[1]
+          assert.ok(frame.startsWith('/team-web/'+key+'-') && frame.endsWith('/index.html?lang='+locale),frame)
+          const catalog=await request(frame)
+          assert.equal(catalog.status,200,frame)
+          assert.match(catalog.headers.get('content-type')||'',/text\/html/,frame)
+          const page=await catalog.text()
+          assert.ok(page.includes('id="count"') && page.includes('id="dialog"'),frame)
+          const folder=frame.slice(0,frame.lastIndexOf('/')+1)
+          const data=await request(folder+'db.json')
+          assert.equal(data.status,200,folder)
+          const {db}=await data.json()
+          assert.equal(db.length,key==='rotifers'?2047:775)
+          const app=await request(folder+'app.js')
+          assert.equal(app.status,200,folder)
+          assert.ok((await app.text()).trim().length>0,folder)
+          const id='p'+db.find(r=>r.img).img
+          for(const dir of ['images','originals']){
+            const photo=await request(folder+dir+'/'+id+'.webp')
+            assert.equal(photo.status,200,dir)
+            assert.equal(Buffer.from(await photo.arrayBuffer()).toString('ascii',8,12),'WEBP')
+          }
+        }
         if(key==='copepods'||key==='uncultured'){
           const frame=html.match(/<iframe class="candidateFrame" src="([^"]+)"/)[1]
           const base=frame.slice(0,frame.lastIndexOf('/')+1)
