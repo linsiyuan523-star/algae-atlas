@@ -1,4 +1,5 @@
 """Run after npm run build:next. Uses a disposable local Next server and store."""
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -8,7 +9,7 @@ import subprocess
 import tempfile
 import time
 from urllib.error import HTTPError
-from urllib.request import ProxyHandler, build_opener
+from urllib.request import ProxyHandler, Request, build_opener
 
 import publish as p
 
@@ -18,16 +19,88 @@ SOURCE = SITE / "tool-releases" / SLUG
 PAGE = "/zh/tools/" + SLUG
 
 
+def check_public_pages(store, get):
+    endpoint = "/toolbox/pages"
+    folder = store / "pages"
+    live = folder / "live.json"
+    empty = {"schema": 1, "pages": {}}
+
+    def snapshot():
+        return json.loads(get(endpoint))
+
+    assert snapshot() == empty
+    (folder / "images").mkdir(parents=True)
+    # This checked-in site asset is independent of the private media library.
+    original = SITE / "public/team-assets/oocystis-mark.webp"
+    image = original.read_bytes()
+    digest = hashlib.sha256(image).hexdigest()
+    file = folder / "images" / digest
+    url = endpoint + "/" + digest
+    file.write_bytes(image)
+    get(url, 404)
+
+    edit = dict(tag="p", before="原文", after="已校订文本")
+    note = dict(title="动态", body="第一行\n第二行", image=digest, alt="藻类团队标识", credit="团队")
+    english = {"edits": [], "note": None}
+    payload = {"schema": 1, "private": "hidden", "pages": {
+        "zh/home": {"edits": [dict(edit, author="editor")], "note": dict(note, path="private"),
+                    "history": ["previous draft"]},
+        "en/team": english,
+        "zh/feeds": {"edits": [dict(edit, tag="script")], "note": note},
+        "en/home": {"edits": [], "note": dict(note, image="../private")},
+        "zh/constructor": english,
+        "xx/home": english,
+    }}
+    live.write_bytes(p.encode(payload))
+    assert snapshot() == {"schema": 1, "pages": {
+        "zh/home": {"edits": [edit], "note": note}, "en/team": english,
+    }}
+    assert get(url, mime="image/webp") == image
+    get(endpoint + "/live.json", 404)
+    get(endpoint, 405, method="POST")
+    file.write_bytes(image[:-1] + bytes([image[-1] ^ 1]))
+    get(url, 404)
+    file.unlink()
+    get(url, 404)
+    if os.name == "posix":
+        file.symlink_to(original)
+        get(url, 404)
+        file.unlink()
+    file.write_bytes(image)
+    assert get(url) == image
+    # Withdrawal must take effect on the next request, even when the file remains.
+    live.write_bytes(p.encode(empty))
+    assert snapshot() == empty and file.exists()
+    get(url, 404)
+    for broken in (b"{", p.encode(dict(payload, schema=2)), b'{"schema":1,"pages":[]}'):
+        live.write_bytes(broken)
+        assert snapshot() == empty
+        get(url, 404)
+    live.unlink()
+    assert snapshot() == empty
+    assert b"/zh/resources/rotifers" in get("/zh/live-feeds")
+
+    for event in ("visit/zh/home", "search/en/team", "visit/en/feeds", "search/zh/copepods"):
+        assert get(endpoint + "/" + event, 204) == b""
+    for invalid in ("click/zh/home", "visit/es/home", "visit/en/constructor", "search/zh/unknown",
+                    "search/en/home?query=ignored"):
+        get(endpoint + "/" + invalid, 404)
+    print("Published text, image access, withdrawal, fallback and page events passed.")
+
+
 def check(base, host):
     client = build_opener(ProxyHandler({}))
 
-    def get(path, status=200):
+    def get(path, status=200, *, method="GET", mime=None):
         try:
-            response = client.open(host + path, timeout=8)
+            response = client.open(Request(host + path, method=method), timeout=8)
         except HTTPError as exc:
             response = exc
         with response:
             assert response.status == status, (path, response.status, status)
+            if mime:
+                assert response.headers.get_content_type() == mime
+                assert "no-store" in response.headers["Cache-Control"]
             return response.read()
 
     def tools():
@@ -85,6 +158,7 @@ def check(base, host):
     get(PAGE, 404)
     assert b"/zh/resources/rotifers" in get("/zh/live-feeds")
     print("Next publication, isolation, upgrade, rollback, withdrawal and fallback passed.")
+    check_public_pages(store, get)
 
 
 if __name__ == "__main__":
