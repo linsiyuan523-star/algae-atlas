@@ -189,7 +189,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
-          node-version: 22.13.0
+          node-version: 24
       - name: Resolve compatible versions in the CI checkout only
         run: |
           node --input-type=commonjs <<'NODE'
@@ -210,7 +210,11 @@ jobs:
             fs.writeFileSync(file,JSON.stringify(pkg,null,2)+'\n')
           }
           NODE
-          npm install --package-lock-only --ignore-scripts --no-fund
+          npm --version
+          if ! npm install --package-lock-only --ignore-scripts --no-fund --no-audit; then
+            mv package-lock.json "$RUNNER_TEMP/prior-lock.json"
+            npm install --package-lock-only --ignore-scripts --no-fund --no-audit
+          fi
           npm audit fix --package-lock-only --ignore-scripts --no-fund || test $? -eq 1
           npm audit --omit=dev --json > candidate-audit.json || test $? -eq 1
       - name: Preserve the candidate manifests for review
