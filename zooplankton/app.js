@@ -197,7 +197,15 @@ $('lang').onchange=()=>{for(const [k,[a,t,tax]] of Object.entries(opts))if(tax){
 $('reset').onclick=reset;$('help').onclick=$('sources').onclick=guide;$('lex').onclick=openLex;$('export').onclick=outputs;$('up').onclick=()=>scrollTo(0,0);$('sort').onchange=refresh;$('toggle').onclick=()=>{tab=!tab;page=1;paint()};
 for(const d of [$('dialog'),$('photo')])d.addEventListener('click',e=>{if(e.target===d){const q=d.getBoundingClientRect();if(e.clientX<q.left||e.clientX>q.right||e.clientY<q.top||e.clientY>q.bottom)d.close()}});
 refresh()
-
+if(parent!==window&&location.origin!=='null'){
+ window.addEventListener('message',e=>{
+  if(e.source!==parent||e.origin!==location.origin||e.data?.type!=='atlas:open-record')return
+  const record=byId.get(e.data.id)
+  if(record)detail(record)
+  else $('dialog').close()
+ })
+ parent.postMessage('atlas:catalogue-ready',location.origin)
+}
 }
 loadSpecies().catch(err=>{
  console.error(err)

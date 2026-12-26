@@ -642,4 +642,14 @@ $('lexopen').onclick=glossary;
 langSel.onchange=()=>{for(let k of ['ord','fam','gen'])opts[k]=idx(k);refresh()};
 
 refresh();
+if(parent!==window&&location.origin!=='null'){
+ window.addEventListener('message',e=>{
+  if(e.source!==parent||e.origin!==location.origin||e.data?.type!=='atlas:open-record')return
+  const id=e.data.id
+  const record=typeof id==='string'&&byID.get(Number(id))
+  if(record&&String(record.id)===id)detail(record)
+  else dlg.close()
+ })
+ parent.postMessage('atlas:catalogue-ready',location.origin)
+}
 }

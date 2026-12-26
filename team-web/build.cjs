@@ -18,7 +18,7 @@ for (const [key,src] of Object.entries(feedPaths)) {
 }
 const files = fs.readdirSync(assets).filter(f => f.endsWith('.webp')).sort()
 const imageVars = files.map(f => `--img-${f.slice(0,-5)}:url("/team-assets/${f}");`).join('\n')
-const styles = ['ui', 'inner', 'lab', 'resources', 'sim', 'update', 'training', 'editions']
+const styles = ['ui', 'inner', 'lab', 'resources', 'sim', 'update', 'training', 'editions', 'research']
 const css = ':root{\n' + imageVars + '\n}\n' + styles.map(f => read(f+'.css')).join('\n')
 const combine = prefix => JSON.stringify(Object.assign({},
   ...['basic','optics','field'].map(k => JSON.parse(read(prefix+k+'.json')))))
@@ -33,7 +33,7 @@ const source = [
   read('instruments.js'), read('additions.js'),
   'const moreQ='+combine('q')+',moreRefs='+combine('r')+';',
   'const summaryDB='+read('aggregate.json')+';',
-  ...['record','pages','study','walk','run','trainer','areas','ocean','sim','resources','explore','bench','toolbox','editions'].map(k => read(k+'.js'))
+  ...['record','pages','study','walk','run','trainer','areas','ocean','sim','resources','explore','bench','toolbox','editions','research'].map(k => read(k+'.js'))
 ].join('\n')
 const js = source + '\n' + read('events.js')
 new vm.Script(js)
@@ -52,6 +52,16 @@ function bundle(text, ext) {
   fs.writeFileSync(path.join(out, file), text)
   return '/team-web/'+file
 }
+const researchBuild = require('./research-build.cjs')
+const libraries = {uncultured:cataloguePath,...feedPaths}
+const catalog = evaluate('catalog')
+const records = researchBuild(out,libraries,catalog,evaluate('labels'))
+const links = researchBuild.links(out,libraries,catalog)
+const ids = new Set(records.map(r=>r.id))
+assert.ok(links.every(x=>ids.has(x.from)&&ids.has(x.to)))
+fs.writeFileSync(path.join(out,'research-index.json.gz'),require('node:zlib').gzipSync(
+  JSON.stringify({schema:1,records,links}),{level:9}))
+const pageText = {}
 const cssURL = bundle(css, 'css')
 const jsURL = bundle(js, 'js')
 const iconURL = '/team-assets/oocystis-mark.webp'
@@ -64,6 +74,10 @@ for (const locale of ['zh','en']) {
   for (const key of pages) {
     evaluate(`lang=${zh?0:1};page=${JSON.stringify(key)}`)
     const html = evaluate('render()')
+    const body = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1]
+    assert.ok(body,key)
+    pageText[locale+'/'+key] = body.replace(/<[^>]+>/g,' ').replace(/&(?:nbsp|amp|lt|gt|quot|#39);/g,
+      e=>({'&nbsp;':' ','&amp;':'&','&lt;':'<','&gt;':'>','&quot;':'"','&#39;':"'"}[e])).replace(/\s+/g,' ').trim()
     const title = evaluate("safe((page==='home'?'':nameOf(page)+' · ')+actualName())")
     const url = lang => 'https://sycszy.icu/'+lang+(routes[key]?'/'+routes[key]:'')
     assert.equal((html.match(/<h1[ >]/g)||[]).length,1,key)
@@ -109,4 +123,6 @@ ${key==='home'?'<link rel="preload" as="image" href="/team-assets/hero.webp">':'
 `)
   }
 }
+fs.writeFileSync(path.join(out,'search-pages.json'),JSON.stringify(pageText))
+console.log('Built research index:', records.length, 'records,',links.length,'links')
 console.log('Validated and built', 2*pages.length, 'bilingual pages, 12 lessons and 120 questions.')

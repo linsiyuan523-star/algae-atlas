@@ -53,7 +53,12 @@ function route(k,restore=false){
 }
 if('scrollRestoration' in history)history.scrollRestoration='manual'
 window.addEventListener('pageshow',e=>{if(e.persisted){refreshTools();siteEditions.refresh(true)}})
-window.addEventListener('popstate',()=>route(destination(),true))
+window.addEventListener('popstate',()=>{
+ const priorLang=lang,k=destination()
+ // A record-only hash change should keep the current frame and its filters.
+ if(page===k&&lang===priorLang&&linkedRecordId()){closeLayer();return}
+ route(k,true)
+})
 window.addEventListener('hashchange',()=>{if(destination()!==page)route(destination(),true)})
 function updateLocale(){
  const y=scrollY,anchor=page==='home'?['home','research','focus','resources','learning','collab'].reverse().map(el).find(e=>e.getBoundingClientRect().top<=132):null
@@ -76,7 +81,7 @@ function show(k){
  if(big)siteEditions.photos()
  if(!dialog.open)dialog.showModal()
  dialog.scrollTop=0
- if(k==='find'){refreshTools();el('keywords').focus();el('keywords').setSelectionRange(query.length,query.length)}
+ if(k==='find'){siteSearch.open();refreshTools();el('keywords').focus();el('keywords').setSelectionRange(query.length,query.length)}
  else focusOn('#modal [data-action=close]')
 }
 function setZoom(n){
@@ -108,7 +113,8 @@ document.addEventListener('click',async e=>{
  if(a==='close')return closeLayer()
  if(d.zoom)return setZoom(z+Number(d.zoom))
  if(d.photo)return show('image_'+d.photo)
- if(d.open==='find'){if(!hit.classList.contains('searchBack'))query='';return show('find')}
+ if(d.result&&view==='find')return siteSearch.click(d)
+ if(d.open==='find'){if(!hit.classList.contains('searchBack')){query='';siteSearch.reset()}return show('find')}
  if(d.open){
   if(h&&(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey))return
   e.preventDefault()
@@ -144,16 +150,16 @@ document.addEventListener('input',e=>{
  if(e.target.dataset.dial)return LabRun.interact(e.target.dataset.dial,e.target)
  if(benchInput(e.target))return
  if(e.target.id==='strainQ'){strainFilter.q=e.target.value;el('strainList').innerHTML=strainList()}
- if(e.target.id==='keywords'){query=e.target.value;el('matches').innerHTML=results()}
+ if(e.target.id==='keywords'){query=e.target.value;siteSearch.type()}
  if(e.target.id==='transmit'){trans=+e.target.value;el('odOutput').textContent=odText();el('percent').textContent=trans+'%';el('beamAfter').style.setProperty('--T',trans/100)}
 })
 document.addEventListener('keydown',e=>{
  if(simAction(e))return
  if(e.isComposing)return
  if(!dialog.open&&e.key==='Escape'){const trigger=$('.drop>button[aria-expanded=true]');setMenu(false);trigger?.focus()}
- if(e.target.id==='keywords'&&e.key==='Enter'){e.preventDefault();el('matches').querySelector('button, a')?.click()}
+ if(e.target.id==='keywords'&&e.key==='Enter'){e.preventDefault();siteSearch.enter()}
  if(e.target.closest('input,select,textarea'))return
- if(!dialog.open&&e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();setMenu(false);query='';show('find')}
+ if(!dialog.open&&e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();setMenu(false);query='';siteSearch.reset();show('find')}
  if(!dialog.open&&e.target.closest('.carousel')&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();$('[data-step="'+(e.key==='ArrowLeft'?-1:1)+'"]').click()}
 })
 document.addEventListener('focusin',e=>{if(!e.target.closest('.drop'))setMenu(false)})
@@ -165,3 +171,27 @@ if(page==='uncultured'||(page==='home'&&!lang)){
  else $('[data-nav=home]').setAttribute('aria-current','page')
  siteEditions.refresh()
 }else draw()
+
+// Catalogue frames load their own data asynchronously. Deliver a link when
+// the current frame is ready, or immediately if the visitor changes the hash.
+function linkedRecordId(){
+ if(page!=='uncultured'&&!feedKeys.includes(page))return
+ const id=new URLSearchParams(location.hash.slice(1)).get('record')
+ if(id&&/^[\w:-]{1,64}$/.test(id))return id
+}
+function sendLinkedRecord(source){
+ const id=linkedRecordId()
+ if(!id)return
+ const frame=$('iframe.candidateFrame')
+ if(!frame?.contentWindow||frame.contentWindow!==source||location.origin==='null')return
+ if(page==='uncultured'&&frame.hidden)resourceClick({action:'switchCatalogue'})
+ source.postMessage({type:'atlas:open-record',id},location.origin)
+}
+window.addEventListener('message',e=>{
+ if(e.origin===location.origin&&e.data==='atlas:catalogue-ready')sendLinkedRecord(e.source)
+})
+window.addEventListener('hashchange',()=>sendLinkedRecord($('iframe.candidateFrame')?.contentWindow))
+// A pre-rendered frame may already be running when the site script loads.
+sendLinkedRecord($('iframe.candidateFrame')?.contentWindow)
+
+if(location.hash==='#search')show('find')

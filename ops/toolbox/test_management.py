@@ -113,6 +113,34 @@ class ManagementAPI(unittest.TestCase):
         self.assertEqual(self.post("me", token=token)["person"]["role"], role)
         return token
 
+    def test_research_only_owner_staged_review_publication(self):
+        self.start(team=True)
+        for role in ("editor", "reviewer", "viewer"):
+            member = self.grant(role)
+            for action in ("status", "search", "import", "export", "publish", "rollback", "discard"):
+                self.post("research-"+action, token=member, status=403)
+        state = self.post("research-status")
+        self.assertGreater(state["total"], 26000)
+        self.assertGreater(state["links"], 0)
+        headers = {"Content-Type":"application/octet-stream"}
+        data = p.encode([dict(id="custom:review", title="待审内容", source="示例")])
+        self.post("research-import", data, headers=headers, status=400)
+        headers["X-Research-Revision"] = str(state["revision"])
+        pending = self.post("research-import", data, headers=headers)
+        self.assertEqual(pending["pending"]["added"], 1)
+        live = self.root / "research/live.json"
+        self.assertFalse(live.exists())
+        rev = dict(revision=pending["revision"])
+        self.post("research-publish", rev, status=400)
+        self.assertFalse(live.exists())
+        self.assertFalse(self.post("research-export")["records"])
+        self.assertEqual(self.post("research-search", {"view":"pending"})["total"], 1)
+        result = self.post("research-publish", dict(rev, confirmed=True))
+        self.assertEqual(json.loads(live.read_bytes())["records"][0]["title"], "待审内容")
+        self.post("research-rollback", dict(rev, confirmed=True), status=400)
+        self.post("research-rollback", dict(revision=result["revision"], confirmed=True))
+        self.assertEqual(json.loads(live.read_bytes())["records"], [])
+
     def test_owner_html_inspection_private_staging_update_and_rollback(self):
         self.start(team=True)
         raw = b'<html><head><title>Demo</title></head><body><script>let x=1</script></body></html>'

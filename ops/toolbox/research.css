@@ -1,0 +1,30 @@
+.rsLab .metric[aria-pressed=true]{border-color:#5e9e85;box-shadow:inset 0 0 0 1px #5e9e85}
+.rsLab .metric:disabled{opacity:.8}
+.rsTools>.line,.rsBanner{flex-wrap:wrap}
+.rsTemplates,.rsLab .filter,.rsBanner,.rsDetail{margin-top:15px}
+.rsTemplates details{flex:1;min-width:140px;font-size:14px}
+.rsTemplates summary{cursor:pointer;color:var(--green);font-weight:600}
+.rsTemplates details[open]{flex-basis:100%;border-top:1px solid var(--line);padding-top:12px}
+.rsTemplates p{margin-top:8px;color:var(--shade)}
+.rsLab code{background:var(--back);border-radius:4px;padding:1px 5px;color:var(--ink)}
+.rsBanner{border-radius:9px;background:#fff9ed;padding:10px 14px}
+.rsResults{scroll-margin-top:16px}
+.rsResults table{table-layout:fixed}
+.rsResults td{vertical-align:top}
+.rsRows th:first-child{width:32%}
+.rsRows th:nth-child(3){width:117px}
+.rsRows th:last-child{width:158px}
+.rsRows i,.rsRows td:nth-child(2) span,.rsRows td:nth-child(2) small{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.rsRows td:nth-child(2) small{margin-top:4px}
+.rsRows .flat,.rsEdges .flat{text-align:left;overflow-wrap:anywhere;padding:1px 4px}
+.rsRows td:first-child .flat,.rsEdges .flat{padding-left:0}
+.rsRows tbody tr:hover,.rsEdges tbody tr:hover{background:#f8fbf9}
+.rsEdges th:last-child{width:33%}
+.rsEmpty{padding:42px 0;text-align:center;color:var(--shade)}
+.rsDetail th,.rsDiff th:first-child{width:104px}
+.rsDiff h3{padding:15px 0 10px;overflow-wrap:anywhere}
+.rsDiff td{padding:7px 10px}
+.rsDiff+.rsDiff,.rsFooter{border-top:1px solid var(--line);margin-top:17px;padding-top:13px}
+.rsDiff .rsChange{background:var(--soft);color:var(--green)}
+.rsFooter label{display:block;padding:12px;background:var(--back);border-radius:8px;margin-bottom:15px;cursor:pointer}
+.rsFooter input{width:17px;height:17px;margin-right:6px;vertical-align:middle;accent-color:var(--green)}
