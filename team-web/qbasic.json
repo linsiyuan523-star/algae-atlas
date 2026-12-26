@@ -1,0 +1,910 @@
+{
+ "balance": [
+  {
+   "case": [
+    "天平换了位置，空盘显示 0.0000 g，水平气泡却偏离中心。先做什么？",
+    "The empty balance reads 0.0000 g after a move, but the level bubble is off centre. What comes first?"
+   ],
+   "options": [
+    [
+     "重新调平，按要求核查天平",
+     "Re-level and perform the required checks"
+    ],
+    [
+     "再按一次去皮键",
+     "Press tare again"
+    ],
+    [
+     "记录零点，称完再调平",
+     "Note the zero and level it after weighing"
+    ]
+   ],
+   "why": [
+    "示值归零只能说明当前的零点状态。移位后要重新检查水平，并按该机型要求确认天平可用。",
+    "A zero reading only tells you the current baseline. After a move, check the level and follow the model’s instructions before use."
+   ],
+   "correct": 0
+  },
+  {
+   "case": [
+    "防风罩开着，空调一送风，末位数字就跳动。哪种做法最可靠？",
+    "With the draft shield open, the last digit fluctuates when the air conditioning starts. What should you do?"
+   ],
+   "options": [
+    [
+     "取跳动范围的中间值",
+     "Use the midpoint of the fluctuations"
+    ],
+    [
+     "每次送风前重新去皮",
+     "Tare again before each draft"
+    ],
+    [
+     "避开气流，关好罩门，等示值稳定",
+     "Block the draft, close the shield and wait for stability"
+    ]
+   ],
+   "why": [
+    "气流会给秤盘和容器施加额外的力。先消除干扰，再根据稳定标志读数。",
+    "Air currents exert force on the pan and vessel. Remove the disturbance and wait for the stability indicator before reading."
+   ],
+   "correct": 2
+  },
+  {
+   "case": [
+    "一只干燥的玻璃皿比室温高几度，且不易吸湿。怎样减小温差带来的影响？",
+    "A dry glass dish is a few degrees warmer than the room and unlikely to absorb moisture. How can you minimise thermal effects?"
+   ],
+   "options": [
+    [
+     "放上秤盘后立即去皮",
+     "Tare as soon as the dish is on the pan"
+    ],
+    [
+     "在秤盘外等到接近室温再称",
+     "Let it approach room temperature off the pan"
+    ],
+    [
+     "连续读三次，取平均值",
+     "Average three readings in quick succession"
+    ]
+   ],
+   "why": [
+    "温差会使容器附近的空气流动。热皿冷却时，示值可能持续漂移，短时间取平均仍会受影响。",
+    "A temperature difference can drive air currents around the dish. Averaging a few readings can still capture that drift as the dish cools."
+   ],
+   "correct": 1
+  },
+  {
+   "case": [
+    "同一只小称量皿在秤盘上放哪里，最有利于减少偏载影响？",
+    "Where should a small weighing dish sit to minimise eccentric loading?"
+   ],
+   "options": [
+    [
+     "靠近罩门，方便取放",
+     "Near the door for easy access"
+    ],
+    [
+     "每次放在同一个边角",
+     "At the same edge each time"
+    ],
+    [
+     "放在秤盘中央，不接触罩壁",
+     "In the centre, clear of the shield"
+    ]
+   ],
+   "why": [
+    "载荷偏离中央时，示值可能随放置位置而变化。容器若靠住罩壁，还会有一部分力传给罩壁。",
+    "Off-centre loading can make the reading position-dependent. Contact with the shield may also transfer part of the load away from the pan."
+   ],
+   "correct": 2
+  },
+  {
+   "case": [
+    "一只空皿重 6.2400 g。用它去皮后取下空皿，天平保留去皮值，空盘应显示多少？",
+    "A balance is tared with a 6.2400 g dish. The dish is removed and the tare retained. What should the empty pan read?"
+   ],
+   "options": [
+    [
+     "−6.2400 g",
+     "−6.2400 g"
+    ],
+    [
+     "0.0000 g",
+     "0.0000 g"
+    ],
+    [
+     "+6.2400 g",
+     "+6.2400 g"
+    ]
+   ],
+   "why": [
+    "显示值等于当前载荷减去已保存的皮重。空盘载荷为零，负值的绝对值就是刚才那只皿的质量。",
+    "The display subtracts the stored tare from the load. With no load, it shows the negative of the dish mass."
+   ],
+   "correct": 0
+  },
+  {
+   "case": [
+    "干燥天气里，塑料皿刚用干布擦过就出现读数漂移，换玻璃皿后明显改善。优先排查什么？",
+    "On a dry day, a plastic dish causes drift after being rubbed with a dry cloth. A glass dish gives steadier readings. What would you check first?"
+   ],
+   "options": [
+    [
+     "质量单位是否设为克",
+     "Whether the unit is grams"
+    ],
+    [
+     "塑料皿是否带静电",
+     "Static charge on the plastic dish"
+    ],
+    [
+     "天平是否少显示了一位小数",
+     "Whether a decimal place is missing"
+    ]
+   ],
+   "why": [
+    "干燥环境下，摩擦产生的电荷不容易消散。带电容器与周围物体之间的静电力可能干扰示值。",
+    "Charge from rubbing can persist in dry air. Electrostatic forces between the vessel and nearby surfaces can disturb a weighing."
+   ],
+   "correct": 1
+  },
+  {
+   "case": [
+    "天平的可读性为 0.1 mg。仅凭这个参数，能确定哪一点？",
+    "A balance has a readability of 0.1 mg. What does this specification alone tell you?"
+   ],
+   "options": [
+    [
+     "每次称量误差都在 ±0.1 mg 以内",
+     "Every result is within ±0.1 mg of the true mass"
+    ],
+    [
+     "最小可靠称样量为 0.1 mg",
+     "The minimum reliable sample mass is 0.1 mg"
+    ],
+    [
+     "显示的最小增量为 0.1 mg",
+     "The smallest displayed increment is 0.1 mg"
+    ]
+   ],
+   "why": [
+    "可读性描述显示分度。确定最小称样量还要结合天平的实际性能和任务允许的相对误差。",
+    "Readability describes the display increment. The minimum usable mass also depends on measured performance and the relative error allowed for the task."
+   ],
+   "correct": 2
+  },
+  {
+   "case": [
+    "天平最大秤量为 120 g。放上 90 g 的容器并去皮后，按总载荷上限计算还能加多少？",
+    "A balance has a maximum capacity of 120 g. After taring a 90 g vessel, how much capacity remains?"
+   ],
+   "options": [
+    [
+     "120 g",
+     "120 g"
+    ],
+    [
+     "30 g",
+     "30 g"
+    ],
+    [
+     "90 g",
+     "90 g"
+    ]
+   ],
+   "why": [
+    "去皮只改变显示的基准，容器仍压在秤盘上。剩余载荷上限为 120 − 90 = 30 g。",
+    "Taring changes the displayed baseline while the vessel stays on the pan. The remaining capacity is 120 − 90 = 30 g."
+   ],
+   "correct": 1
+  },
+  {
+   "case": [
+    "用检定合格的砝码核查天平，连续两次超出实验室允许范围。应如何处理？",
+    "A certified test weight gives two consecutive results outside the lab’s acceptance limits. What should you do?"
+   ],
+   "options": [
+    [
+     "暂停使用，记录并报告异常",
+     "Pause use, document and report the failure"
+    ],
+    [
+     "自行给后续示值加上固定修正量",
+     "Apply a fixed correction to subsequent readings"
+    ],
+    [
+     "反复去皮，直到空盘显示零",
+     "Keep taring until the empty pan reads zero"
+    ]
+   ],
+   "why": [
+    "核查超限需要按实验室程序查明原因。单个载荷点的偏差不足以证明所有称量都能用同一个数修正。",
+    "Follow the lab’s procedure for an out-of-limit check. An error at one load does not establish a valid correction for every other load."
+   ],
+   "correct": 0
+  }
+ ],
+ "pipette": [
+  {
+   "case": [
+    "要一次移取 0.075 mL 的水，哪支移液器的标称量程涵盖目标体积？",
+    "You need to deliver 0.075 mL of water in one stroke. Which pipette has a suitable nominal range?"
+   ],
+   "options": [
+    [
+     "2–20 μL",
+     "2–20 µL"
+    ],
+    [
+     "10–100 μL",
+     "10–100 µL"
+    ],
+    [
+     "100–1,000 μL",
+     "100–1,000 µL"
+    ]
+   ],
+   "why": [
+    "0.075 mL 等于 75 μL。选型前先统一单位，再同时核对量程的下限和上限。",
+    "0.075 mL equals 75 µL. Convert to one unit, then check both ends of the stated range."
+   ],
+   "correct": 1
+  },
+  {
+   "case": [
+    "用手动空气置换式移液器正向移取清水。吸头入水前，活塞按钮应该在哪里？",
+    "For forward pipetting of water with a manual air-displacement pipette, where should the plunger be just before immersion?"
+   ],
+   "options": [
+    [
+     "自然回到顶端",
+     "At the fully released position"
+    ],
+    [
+     "压到第二停点",
+     "At the second stop"
+    ],
+    [
+     "压到第一停点",
+     "At the first stop"
+    ]
+   ],
+   "why": [
+    "正向移液从第一停点开始吸液。若从第二停点吸入，按正向方式全部排出时可能多加液体。",
+    "Forward pipetting starts at the first stop. Starting at the second can draw up extra liquid that would then be delivered by a full forward dispense."
+   ],
+   "correct": 2
+  },
+  {
+   "case": [
+    "同一支移液器、同一体积，吸水时有人竖直握持，有人大幅倾斜。为提高一致性，应统一怎样握持？",
+    "Users hold the same pipette at different angles when aspirating water. Which position should they adopt for consistency?"
+   ],
+   "options": [
+    [
+     "吸液时尽量竖直",
+     "As close to vertical as possible"
+    ],
+    [
+     "吸液时与液面成约 45°",
+     "About 45° to the surface"
+    ],
+    [
+     "沿容器斜壁随液面改变角度",
+     "Vary the angle along the vessel wall"
+    ]
+   ],
+   "why": [
+    "倾角会改变吸头内液柱的垂直高度及静水压力。吸液时尽量竖直，可减少角度带来的体积差异。",
+    "Tilting changes the vertical height of the liquid column and its hydrostatic pressure. Keeping the pipette upright reduces this source of variation."
+   ],
+   "correct": 0
+  },
+  {
+   "case": [
+    "从窄容器里吸水时，液面会下降。怎样控制吸头浸入深度？",
+    "Water level falls during aspiration from a narrow vessel. How should you manage tip immersion?"
+   ],
+   "options": [
+    [
+     "开口刚触及初始液面，位置保持不变",
+     "Touch the initial surface and hold still"
+    ],
+    [
+     "随液面下降，保持适合该量程的浅浸没",
+     "Follow the surface at the recommended shallow depth"
+    ],
+    [
+     "把吸头插到最深，避免吸入空气",
+     "Immerse as deeply as possible to avoid air"
+    ]
+   ],
+   "why": [
+    "过浅容易吸入空气，过深会增加吸头外壁带液等误差。合适深度取决于吸头和移取体积。",
+    "Shallow contact can admit air. Deep immersion can carry extra droplets on the outside. Use the depth appropriate to the tip and volume."
+   ],
+   "correct": 1
+  },
+  {
+   "case": [
+    "吸头内的水柱被一段明显的气泡隔开，尚未向目标容器排水。怎么办？",
+    "A visible air gap splits the water column in the tip before delivery. What should you do?"
+   ],
+   "options": [
+    [
+     "放弃这次取液，检查吸头并重新吸取",
+     "Discard the draw, check the tip and aspirate again"
+    ],
+    [
+     "排完后凭气泡大小补一点水",
+     "Deliver, then top up by eye"
+    ],
+    [
+     "多按一次第二停点补偿",
+     "Press the second stop twice to compensate"
+    ]
+   ],
+   "why": [
+    "空气占据了部分体积。检查吸头密合性、浸入深度和回弹速度，重新吸取后再检查液柱。",
+    "Air has displaced part of the liquid. Check the seal, immersion and plunger release speed, then inspect the next draw."
+   ],
+   "correct": 0
+  },
+  {
+   "case": [
+    "换上干燥的新吸头后，为什么有时先用同一份清水预润洗吸头？",
+    "Why might you pre-wet a fresh, dry pipette tip with the same water before a measured transfer?"
+   ],
+   "options": [
+    [
+     "改变移液器的标称量程",
+     "To change the pipette’s rated range"
+    ],
+    [
+     "校准移液器的显示体积",
+     "To calibrate the volume display"
+    ],
+    [
+     "减小吸头内水分蒸发的影响",
+     "To reduce the effect of evaporation in the tip"
+    ]
+   ],
+   "why": [
+    "预润洗有助于提高吸头内空气的湿度，让后续取液条件更一致。是否需要预润洗要结合规定的方法。",
+    "Pre-wetting humidifies the air space and makes successive draws more comparable. Follow the method specified for the transfer."
+   ],
+   "correct": 2
+  },
+  {
+   "case": [
+    "正向移液时，排水刚按到第一停点。接下来怎样完成这一行程？",
+    "During a forward dispense of water, the plunger has just reached the first stop. How should you finish?"
+   ],
+   "options": [
+    [
+     "立刻松开按钮，再将吸头移出",
+     "Release immediately, then remove the tip"
+    ],
+    [
+     "继续到第二停点，保持按下并移出吸头后再松开",
+     "Press to the second stop and withdraw before release"
+    ],
+    [
+     "停在第一停点，留住余液后直接弃吸头",
+     "Stop at the first stop and discard the residual liquid"
+    ]
+   ],
+   "why": [
+    "正向移液的第二停点用来吹出剩余液体。若吸头仍浸在液体中就松开按钮，可能会把液体吸回。",
+    "The second stop expels residual liquid in forward mode. Releasing the plunger with the tip still immersed may draw liquid back."
+   ],
+   "correct": 1
+  },
+  {
+   "case": [
+    "吸头外壁靠近尖端处挂着一滴水，吸头内的液柱看起来正常。直接移入接收杯会有什么风险？",
+    "A droplet clings to the outside of the tip near its end. The liquid column looks normal. What could happen during transfer?"
+   ],
+   "options": [
+    [
+     "实际加水量一定偏少",
+     "Too little water must be delivered"
+    ],
+    [
+     "设定体积已包括外壁的水滴",
+     "The set volume includes the external droplet"
+    ],
+    [
+     "外壁水滴落入杯中，使实际加水量偏多",
+     "The droplet may fall in and increase the delivered volume"
+    ]
+   ],
+   "why": [
+    "外壁水滴在计量范围之外。按移液规范去除外部挂液时，还要避免把吸头开口处的液体吸走。",
+    "External droplets are outside the metered volume. When removing one, avoid wicking liquid from the tip opening."
+   ],
+   "correct": 2
+  },
+  {
+   "case": [
+    "用天平核查移液体积，记录为 0.0998 g。要把这个质量换算成水的体积，至少还需要哪一项？",
+    "A balance shows a net water mass of 0.0998 g during a pipette check. What else is needed for a density-based volume conversion?"
+   ],
+   "options": [
+    [
+     "测量温度下水的密度",
+     "Water density at the measurement temperature"
+    ],
+    [
+     "吸头的标称最大容量",
+     "Nominal tip capacity"
+    ],
+    [
+     "移液器按钮的总行程",
+     "Total plunger travel"
+    ]
+   ],
+   "why": [
+    "体积等于质量除以密度。水的密度随温度变化，正式校准还需按规定考虑空气浮力等修正。",
+    "Volume equals mass divided by density. Water density varies with temperature, and formal calibration also accounts for effects such as air buoyancy."
+   ],
+   "correct": 0
+  }
+ ],
+ "centr": [
+  {
+   "case": [
+    "两支同型号的管子液面一样高，一支装水，另一支装密度更大的糖水。配平时该比较什么？",
+    "Two identical tubes have equal fill heights. One holds water, the other a denser sugar solution. What should you compare for balance?"
+   ],
+   "options": [
+    [
+     "管、盖和液体合计的质量",
+     "Total mass of each tube, cap and liquid"
+    ],
+    [
+     "两支管中液体的体积",
+     "Volume of liquid in each tube"
+    ],
+    [
+     "管口到液面的距离",
+     "Distance from the rim to the surface"
+    ]
+   ],
+   "why": [
+    "密度不同，等体积液体的质量就不同。应比较对称位置上完整装载物的质量，并遵守转子的配平公差。",
+    "Equal volumes can have different masses. Compare the complete loads in symmetric positions using the rotor’s specified balance tolerance."
+   ],
+   "correct": 0
+  },
+  {
+   "case": [
+    "定角转子有 8 个等距孔，按顺时针编号 1 至 8。只放两支已配平的同型管，一支在 2 号孔，另一支应放哪里？",
+    "An eight-place fixed-angle rotor has equally spaced slots numbered 1 to 8 clockwise. One of two matched tubes is in slot 2. Where does the other go?"
+   ],
+   "options": [
+    [
+     "4 号孔",
+     "Slot 4"
+    ],
+    [
+     "6 号孔",
+     "Slot 6"
+    ],
+    [
+     "8 号孔",
+     "Slot 8"
+    ]
+   ],
+   "why": [
+    "两个相对的孔位相隔半圈。8 个等距孔的半圈是 4 个间隔，从 2 号孔向前数 4 个间隔就是 6 号孔。",
+    "The opposite position is half a turn away. On an eight-place rotor that is four intervals forward from 2, giving slot 6."
+   ],
+   "correct": 1
+  },
+  {
+   "case": [
+    "装管前发现转子孔边有一条疑似裂纹，尚未确认深度。应怎样处理？",
+    "A possible crack is visible at a rotor cavity before loading. Its depth is unknown. What should you do?"
+   ],
+   "options": [
+    [
+     "停用该转子，报告并安排检查",
+     "Take the rotor out of service and report it for inspection"
+    ],
+    [
+     "避开该孔，改用其他对称孔位",
+     "Leave that slot empty and use a different pair"
+    ],
+    [
+     "记录裂纹长度，等本次结束后复查",
+     "Note its length and check again after the run"
+    ]
+   ],
+   "why": [
+    "转子整体在旋转时承受载荷。空出有裂纹的孔位也无法证明其余部分可以安全运行。",
+    "The whole rotor is under load during rotation. Leaving a suspect cavity empty does not establish that the rotor is safe."
+   ],
+   "correct": 0
+  },
+  {
+   "case": [
+    "主机允许的最高转速高于所装转子的额定上限。判断某个设置是否允许，依据是什么？",
+    "The centrifuge can run faster than the installed rotor’s rated limit. How should you assess a proposed setting?"
+   ],
+   "options": [
+    [
+     "以主机铭牌上的最高转速为准",
+     "Use the maximum on the centrifuge label"
+    ],
+    [
+     "以屏幕上能输入的最高值为准",
+     "Use the highest value accepted by the display"
+    ],
+    [
+     "同时满足主机、转子和装载部件的限制",
+     "Check the limits of the unit, rotor and loaded components"
+    ]
+   ],
+   "why": [
+    "主机的能力不能代替转子和配件的额定条件。核对各项限制时还要区分 rpm 和 ×g。",
+    "The drive’s capability does not establish the limits of a rotor or accessory. Check each rating in its stated unit, such as rpm or ×g."
+   ],
+   "correct": 2
+  },
+  {
+   "case": [
+    "离心机开始出现异常振动和撞击声。此时应采取哪种措施？",
+    "Unusual vibration and knocking start during a run. What action is appropriate?"
+   ],
+   "options": [
+    [
+     "观察到达预设转速后是否好转",
+     "Wait for the set speed to see if it settles"
+    ],
+    [
+     "按安全规程立即停机，保持盖闭合并报告",
+     "Stop immediately per procedure, keep the lid closed and report"
+    ],
+    [
+     "等本次结束后再标记为异常",
+     "Let the run finish and flag it afterwards"
+    ]
+   ],
+   "why": [
+    "异常振动可能来自失衡或部件故障。保持安全距离，遵循现场应急程序，确认完全停止后再由受训人员排查。",
+    "Unusual vibration can indicate imbalance or failure. Keep clear, follow local emergency procedures and leave inspection to trained staff after a complete stop."
+   ],
+   "correct": 1
+  },
+  {
+   "case": [
+    "运行倒计时已经归零，转速显示仍在下降。什么时候能开盖？",
+    "The run timer has reached zero, but the speed display is still falling. When can you open the lid?"
+   ],
+   "options": [
+    [
+     "倒计时归零就可以",
+     "As soon as the timer hits zero"
+    ],
+    [
+     "听不到电机声时",
+     "When the motor is inaudible"
+    ],
+    [
+     "转子完全停止且盖锁正常释放后",
+     "Once the rotor has stopped and the lock releases normally"
+    ]
+   ],
+   "why": [
+    "计时结束后转子仍可能因惯性继续转动。等它完全停止，并按说明书正常解锁。",
+    "The rotor can coast after the timer ends. Wait for a complete stop and the normal unlocking sequence."
+   ],
+   "correct": 2
+  },
+  {
+   "case": [
+    "在同一转子的同一径向位置，转速变为原来的两倍。相对离心力如何变化？",
+    "At the same radial position in the same rotor, rotational speed doubles. How does RCF change?"
+   ],
+   "options": [
+    [
+     "变为 4 倍",
+     "It quadruples"
+    ],
+    [
+     "变为 2 倍",
+     "It doubles"
+    ],
+    [
+     "保持不变",
+     "It stays the same"
+    ]
+   ],
+   "why": [
+    "固定半径时，RCF 与转速的平方成正比。转速比为 2，RCF 比为 2² = 4。",
+    "At a fixed radius, RCF is proportional to the square of speed. A speed ratio of 2 gives an RCF ratio of 2² = 4."
+   ],
+   "correct": 0
+  },
+  {
+   "case": [
+    "水平转子的配套吊篮都已装好，质量也已配平，但其中一只吊篮摆动时卡滞。怎么办？",
+    "All matched buckets are fitted and balanced in a swinging-bucket rotor, but one catches when it swings. What should you do?"
+   ],
+   "options": [
+    [
+     "记下卡滞位置，等例行保养时处理",
+     "Log it for the next scheduled service"
+    ],
+    [
+     "暂停启动，报告并检查吊篮能否自由摆动",
+     "Hold the run and report the restricted movement for inspection"
+    ],
+    [
+     "保持质量不变，换到对面位置再启动",
+     "Swap it with the opposite bucket and start"
+    ]
+   ],
+   "why": [
+    "吊篮需要按设计自由摆动，否则两边的载荷位置可能不再对称。质量配平不能消除卡滞。",
+    "Buckets must swing freely to maintain the intended load geometry. Equal masses do not correct a sticking bucket."
+   ],
+   "correct": 1
+  },
+  {
+   "case": [
+    "仪器日志里只写了“离心 3000”。为避免下一位同学误解，补充哪组信息最有用？",
+    "A log entry says only “centrifuge 3000”. Which details best prevent misinterpretation?"
+   ],
+   "options": [
+    [
+     "运行时长、定时方式和温度",
+     "Run duration, timer mode and temperature"
+    ],
+    [
+     "设备编号、转子型号和管架编号",
+     "Unit ID, rotor model and adapter ID"
+    ],
+    [
+     "转子型号、数值单位及对应的半径位置",
+     "Rotor model, units and radial reference position"
+    ]
+   ],
+   "why": [
+    "同一个数字可能表示每分钟转数，也可能表示重力加速度的倍数。记录单位、转子和半径位置，才能明确离心场所指。",
+    "The number could mean revolutions per minute or a multiple of gravitational acceleration. Units, rotor and reference position clarify the intended field."
+   ],
+   "correct": 2
+  }
+ ],
+ "chamber": [
+  {
+   "case": [
+    "可重复使用的玻璃计数板需要配套盖玻片。普通薄盖玻片即使能盖住整个网格，为什么也可能不合适？",
+    "A reusable glass chamber requires a matching cover glass. Why might a thin standard coverslip be unsuitable even if it covers the grid?"
+   ],
+   "options": [
+    [
+     "厚度减半，计数室深度也会减半",
+     "Halving glass thickness halves chamber depth"
+    ],
+    [
+     "它可能弯曲，使实际计数室深度偏离标称值",
+     "It may bend and alter the chamber depth"
+    ],
+    [
+     "它会使同一大格的实际面积变小",
+     "It reduces the actual area of a large square"
+    ]
+   ],
+   "why": [
+    "计数体积取决于面积和深度。薄盖玻片可能在毛细力作用下弯曲，应使用与该计数板匹配的盖玻片。",
+    "Counted volume depends on area and depth. A thin coverslip can flex under capillary forces, so use the cover glass specified for the chamber."
+   ],
+   "correct": 1
+  },
+  {
+   "case": [
+    "观察标准微球时，气泡遮住了待计数大格的一角。怎样处理最可靠？",
+    "A bubble covers one corner of a square chosen for counting reference beads. What is the most reliable response?"
+   ],
+   "options": [
+    [
+     "按要求清洁并重新装液，确认均匀充满",
+     "Clean and reload as instructed, then verify uniform filling"
+    ],
+    [
+     "照常按完整大格体积换算",
+     "Use the full square volume as usual"
+    ],
+    [
+     "估算气泡面积后等比例扣除体积",
+     "Subtract a volume based on the visible bubble area"
+    ]
+   ],
+   "why": [
+    "气泡占据了本应充满液体的空间，还可能影响周围微球分布。此时用标称体积换算缺乏依据。",
+    "The bubble displaces liquid and may disturb nearby beads. The nominal volume can no longer be assumed for that square."
+   ],
+   "correct": 0
+  },
+  {
+   "case": [
+    "本题约定压上边、左边的微球计入，压下边、右边的不计。格内有 12 颗，上边 2 颗、左边 1 颗、下边 3 颗、右边 1 颗，均不在角点。应记多少颗？",
+    "Count beads touching the top and left edges, excluding the bottom and right. There are 12 inside, 2 on top, 1 left, 3 bottom and 1 right, with none at corners. What is the count?"
+   ],
+   "options": [
+    [
+     "19 颗",
+     "19"
+    ],
+    [
+     "16 颗",
+     "16"
+    ],
+    [
+     "15 颗",
+     "15"
+    ]
+   ],
+   "why": [
+    "按约定计入 12 + 2 + 1 = 15 颗。相邻格沿用同一套边界规则，共用边界上的微球就只会计入一次。",
+    "The rule gives 12 + 2 + 1 = 15. Applying it consistently assigns beads on a shared edge to just one square."
+   ],
+   "correct": 2
+  },
+  {
+   "case": [
+    "微球悬液已稀释到原体积的 5 倍，稀释后测得 24,000 颗/mL。原悬液的数密度是多少？",
+    "A bead suspension is diluted to five times its original volume. The diluted suspension contains 24,000 beads/mL. What was the original number density?"
+   ],
+   "options": [
+    [
+     "4,800 颗/mL",
+     "4,800 beads/mL"
+    ],
+    [
+     "120,000 颗/mL",
+     "120,000 beads/mL"
+    ],
+    [
+     "24,000 颗/mL",
+     "24,000 beads/mL"
+    ]
+   ],
+   "why": [
+    "稀释后单位体积内的微球数降为原来的五分之一。在微球没有损失的前提下，换算回原液要乘以 5。",
+    "Dilution reduces number density to one fifth of the original. Assuming no beads were lost, multiply by 5 to recover the original density."
+   ],
+   "correct": 1
+  },
+  {
+   "case": [
+    "网格面积相同，两块计数板的深度分别为 0.1 mm 和 0.2 mm。若同一面积内数到的微球总数相同，后者换算出的数密度是多少？",
+    "Two chambers have equal grid areas but depths of 0.1 mm and 0.2 mm. For equal bead counts in the same area, how does the deeper chamber’s calculated density compare?"
+   ],
+   "options": [
+    [
+     "前者的 1/2",
+     "Half as high"
+    ],
+    [
+     "与前者相同",
+     "The same"
+    ],
+    [
+     "前者的 2 倍",
+     "Twice as high"
+    ]
+   ],
+   "why": [
+    "计数体积等于面积乘以深度。深度加倍时，相同的计数要除以两倍的体积。",
+    "Volume equals area times depth. Doubling depth doubles the denominator for the same count."
+   ],
+   "correct": 0
+  },
+  {
+   "case": [
+    "一份微球悬液放置后有明显沉降。目标是估计整瓶悬液的平均数密度，取样前该做什么？",
+    "Reference beads have visibly settled. You want the average number density in the whole bottle. What should you do before sampling?"
+   ],
+   "options": [
+    [
+     "只取上层，避免底部的高密度区域",
+     "Use only the upper layer to avoid the dense bottom"
+    ],
+    [
+     "按要求使微球重新均匀分散，再及时取样",
+     "Resuspend evenly as instructed and sample promptly"
+    ],
+    [
+     "上、下层各取一滴，直接算术平均",
+     "Average one drop from the top and one from the bottom"
+    ]
+   ],
+   "why": [
+    "单取一层只代表局部。沉降层和上层体积可能不同，简单平均两滴也未必代表整瓶。",
+    "A single layer represents only that region. The layers can occupy different volumes, so averaging two drops need not represent the full bottle."
+   ],
+   "correct": 1
+  },
+  {
+   "case": [
+    "约定统计单颗微球。视野中有 14 颗分散微球，另有 3 对相互接触但轮廓清楚的微球。应记录多少颗？",
+    "The counting unit is one bead. You see 14 isolated beads and three touching pairs with individual outlines clearly visible. What should you record?"
+   ],
+   "options": [
+    [
+     "17 颗",
+     "17"
+    ],
+    [
+     "14 颗",
+     "14"
+    ],
+    [
+     "20 颗",
+     "20"
+    ]
+   ],
+   "why": [
+    "每对可以分辨出两颗，因此总数为 14 + 3 × 2 = 20。若轮廓难以分辨，应按预定规则处理并注明情况。",
+    "Each distinguishable pair contributes two beads, giving 14 + 3 × 2 = 20. For unresolved clusters, follow the predefined rule and note the limitation."
+   ],
+   "correct": 2
+  },
+  {
+   "case": [
+    "计数前已选定四个等体积大格。看到结果后，想只保留微球最多的两个格，可能产生什么影响？",
+    "Four equal-volume squares were chosen in advance. What happens if you keep only the two highest bead counts after seeing the results?"
+   ],
+   "options": [
+    [
+     "数密度估计容易偏高",
+     "The density estimate tends to be too high"
+    ],
+    [
+     "数密度估计容易偏低",
+     "The density estimate tends to be too low"
+    ],
+    [
+     "只要按两格体积计算便没有偏差",
+     "Using the volume of two squares removes the bias"
+    ]
+   ],
+   "why": [
+    "按计数高低筛选格子会改变样本的代表性。若怀疑分布异常，应先查明原因，并按事先约定的标准处理。",
+    "Selecting squares by their observed counts favours dense areas. Investigate suspicious distributions and use predefined acceptance criteria."
+   ],
+   "correct": 0
+  },
+  {
+   "case": [
+    "同一份微球悬液做两次计数，第一次覆盖 1 个大格，第二次覆盖另外 3 个同规格大格。怎样按合计观察体积计算数密度？",
+    "Two counts of the same bead suspension cover one and three equal-sized squares respectively. How do you compute the density over the combined observed volume?"
+   ],
+   "options": [
+    [
+     "两次数密度相加后除以 2",
+     "Average the two densities with equal weights"
+    ],
+    [
+     "把两次总数相加后除以 3 格体积",
+     "Divide the combined count by the volume of three squares"
+    ],
+    [
+     "把两次总数相加后除以 4 格体积",
+     "Divide the combined count by the volume of four squares"
+    ]
+   ],
+   "why": [
+    "合并计数时，分母也要合并。第二次观察的体积是第一次的 3 倍，对两次数密度等权平均会改变权重。",
+    "Combine both counts and both volumes. The second count covers three times as much volume, so a simple mean of the two densities gives different weights."
+   ],
+   "correct": 2
+  }
+ ]
+}

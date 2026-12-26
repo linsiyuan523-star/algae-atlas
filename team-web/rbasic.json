@@ -1,0 +1,42 @@
+{
+ "balance": [
+  [
+   "METTLER TOLEDO · Avoid weighing errors",
+   "https://www.mt.com/ph/en/home/library/tips-and-tricks/laboratory-weighing/avoid-weighing-errors.html"
+  ],
+  [
+   "METTLER TOLEDO · Classic Light balances, §3.4",
+   "https://www.mt.com/dam/product_organizations/laboratory_weighing/basic_weighing/Products/AL_and_PL/manuals/en/AL-PL-PL-S_OI_en_11780906C.pdf"
+  ]
+ ],
+ "pipette": [
+  [
+   "Eppendorf · Pipetting techniques",
+   "https://www.eppendorf.com/product-media/doc/en/72923/Eppendorf_Liquid-Handling_Poster_Manual-Pipettes_Pipetting-Techniques.pdf"
+  ],
+  [
+   "Thermo Fisher · Good laboratory pipetting guide",
+   "https://documents.thermofisher.com/TFS-Assets/LPD/manuals/Good-Lab-Pipetting-Guide-1517630-01-Brochure-EN.pdf"
+  ]
+ ],
+ "centr": [
+  [
+   "Eppendorf · Centrifuge safety",
+   "https://www.eppendorf.com/ca-en/lab-academy/life-science/cell-biology/centrifuge-safety/"
+  ],
+  [
+   "University of Minnesota · Centrifuges",
+   "https://hsrm.umn.edu/biosafety-occupational-health/biosafety/laboratorysafety-equipment/centrifuges"
+  ]
+ ],
+ "chamber": [
+  [
+   "Marienfeld Superior · Counting chambers",
+   "https://www.marienfeld-superior.com/counting-chambers-2817.html"
+  ],
+  [
+   "ZEISS · How to use a hemocytometer",
+   "https://asset-downloads.zeiss.com/catalogs/download/mic/96e9e3a7-f2fd-4989-94e3-d12412701623/EN_wp_How-to-Use-a-Hemocytometer.pdf"
+  ]
+ ]
+}

@@ -1,0 +1,38 @@
+{
+  "fluo": [
+    [
+      "WALZ · PAM-2100 handbook",
+      "https://www.walz.com/files/downloads/p2100_3e.pdf"
+    ]
+  ],
+  "probe": [
+    [
+      "YSI · ProDSS calibration guide",
+      "https://prod.xylem.com/siteassets/brand/ysi/resources/guideline/w89_ysi_prodss_calibration_guide.pdf"
+    ],
+    [
+      "YSI · EXO user manual",
+      "https://www.xylemanalytics.com/File%20Library/Resource%20Library/YSI/Manuals/EXO-User-Manual-Web.pdf#page=86"
+    ]
+  ],
+  "oxygen": [
+    [
+      "YSI · Professional Plus calibration tips",
+      "https://www.xylem.com/siteassets/brand/ysi/resources/manual/ysi-professional-plus-calibration-tips.pdf#page=13"
+    ],
+    [
+      "US EPA · Dissolved oxygen",
+      "https://www.epa.gov/caddis/dissolved-oxygen"
+    ]
+  ],
+  "quantum": [
+    [
+      "Apogee · SQ-522 manual",
+      "https://www.apogeeinstruments.com/content/SQ-522-manual.pdf"
+    ],
+    [
+      "Apogee · PPFD and lux",
+      "https://www.apogeeinstruments.com/conversion-ppfd-to-lux/"
+    ]
+  ]
+}

@@ -1,0 +1,910 @@
+{
+ "inverted": [
+  {
+   "case": [
+    "要找一粒位置未知的标记微球，三支物镜下都能辨认它。先用哪种方式定位最省力？",
+    "You need to find a marked bead at an unknown position. It is visible with all three objectives. Which approach makes the initial search easiest?"
+   ],
+   "options": [
+    [
+     "用 40× 物镜逐行寻找",
+     "Scan row by row with the 40× objective."
+    ],
+    [
+     "用 20× 物镜并放大相机预览",
+     "Use the 20× objective and zoom in on the preview."
+    ],
+    [
+     "用 4× 物镜先看较大范围",
+     "Survey a wider area with the 4× objective."
+    ]
+   ],
+   "why": [
+    "在同一观察光路下，低倍物镜能看到更大的区域。先找到微球并将它移到视野中央，再提高倍率观察细节。",
+    "With the same viewing optics, a lower-power objective shows more of the slide. Locate the bead and centre it before increasing magnification."
+   ],
+   "correct": 2
+  },
+  {
+   "case": [
+    "目镜为 10×，物镜为 20×，中间变倍器为 1.5×。通过目镜看到的总放大倍数是多少？",
+    "The eyepiece is 10×, the objective is 20× and the intermediate magnifier is 1.5×. What is the total visual magnification?"
+   ],
+   "options": [
+    [
+     "300×",
+     "300×"
+    ],
+    [
+     "200×",
+     "200×"
+    ],
+    [
+     "30×",
+     "30×"
+    ]
+   ],
+   "why": [
+    "目视光路上的各级放大倍数相乘，10 × 20 × 1.5 = 300。算成 200× 漏掉了中间变倍器。",
+    "Multiply the factors in the viewing path. The product is 10 × 20 × 1.5 = 300. A value of 200× leaves out the intermediate magnifier."
+   ],
+   "correct": 0
+  },
+  {
+   "case": [
+    "用高倍物镜看刻线板时，物镜已非常接近板底，图像仍然模糊。此时应该怎么做？",
+    "At high power, the objective is very close to the underside of a calibration slide and the image is still blurred. What should you do?"
+   ],
+   "options": [
+    [
+     "转到更高倍率，以便判断刻线位置",
+     "Switch to higher power to locate the lines."
+    ],
+    [
+     "停止靠近，从侧面确认间隙并请老师检查",
+     "Stop moving closer, check clearance from the side and ask the instructor to inspect it."
+    ],
+    [
+     "根据目镜中图像的亮度估算剩余间隙",
+     "Estimate clearance from the brightness of the image in the eyepiece."
+    ]
+   ],
+   "why": [
+    "焦点不清并不能指示物镜与板底之间还有多少空间。继续靠近可能导致碰撞，尤其要避免在间隙不明时盲目调焦。",
+    "Blur does not show how much physical clearance remains. Moving closer without checking the gap risks a collision."
+   ],
+   "correct": 1
+  },
+  {
+   "case": [
+    "目镜里能清楚看到刻线，切到相机实时预览却全黑。相机已连接，机身有目镜和相机光路切换杆。先查哪一项？",
+    "The graticule is sharp through the eyepieces, but the connected camera shows a black live preview. The microscope has a light path selector. What should you check first?"
+   ],
+   "options": [
+    [
+     "光路切换杆是否将光送往相机",
+     "Whether the selector directs light to the camera"
+    ],
+    [
+     "双目镜的瞳距是否合适",
+     "Whether the eyepiece spacing is right"
+    ],
+    [
+     "目镜视度环是否回到零位",
+     "Whether the dioptre ring is at zero"
+    ]
+   ],
+   "why": [
+    "目镜和相机可以使用不同的出光口。若光线全部送往目镜，调瞳距或视度并不能让相机接收到图像。",
+    "The eyepieces and camera can use different output ports. If all light goes to the eyepieces, changing their spacing or dioptre settings cannot illuminate the camera."
+   ],
+   "correct": 0
+  },
+  {
+   "case": [
+    "换上标有 Ph2 的相差物镜后，透明微球的轮廓反而变淡。配套聚光镜有 Ph1、Ph2、Ph3 三个位置，先检查什么？",
+    "After switching to a Ph2 phase objective, the outlines of clear beads fade. The matching condenser offers Ph1, Ph2 and Ph3. What should you check first?"
+   ],
+   "options": [
+    [
+     "是否切到 Ph3 以增强相差",
+     "Whether Ph3 is selected for stronger contrast"
+    ],
+    [
+     "是否切到 Ph1 以缩小光环",
+     "Whether Ph1 is selected for a smaller annulus"
+    ],
+    [
+     "是否选了 Ph2 并按要求对中",
+     "Whether Ph2 is selected and aligned as specified"
+    ]
+   ],
+   "why": [
+    "相差编号用于匹配聚光镜光环和物镜相环。编号较大并不表示相差效果较强。",
+    "The code pairs the condenser annulus with the objective phase ring. A higher number does not indicate stronger contrast."
+   ],
+   "correct": 2
+  },
+  {
+   "case": [
+    "明场观察分辨率测试板时，把聚光镜孔径光阑收得很小。粗线反差增加，细线却连成一片，最可能是什么原因？",
+    "In brightfield, closing the condenser aperture almost completely makes bold lines stand out but fine lines merge. What is the likely cause?"
+   ],
+   "options": [
+    [
+     "物镜的实际放大倍数变小",
+     "The objective magnification decreased."
+    ],
+    [
+     "孔径过小，细节分辨能力下降",
+     "The small aperture reduced resolving power."
+    ],
+    [
+     "视野直径变大，刻线看起来更密",
+     "The field widened, making the lines appear closer."
+    ]
+   ],
+   "why": [
+    "收小孔径光阑可提高部分结构的反差，过度收小却会损失分辨率。可以用测试板同时检查反差和细线能否分开。",
+    "A smaller aperture can improve contrast but closing it too far sacrifices resolution. Check both contrast and line separation on the test slide."
+   ],
+   "correct": 1
+  },
+  {
+   "case": [
+    "在当前相机设置下，测微尺上 100 μm 对应 250 个像素。一条刻线在同一设置下长 75 个像素，实际长度是多少？",
+    "With the current camera settings, 100 μm on a stage micrometer spans 250 pixels. Under the same settings, how long is a line that spans 75 pixels?"
+   ],
+   "options": [
+    [
+     "75 μm",
+     "75 μm"
+    ],
+    [
+     "187.5 μm",
+     "187.5 μm"
+    ],
+    [
+     "30 μm",
+     "30 μm"
+    ]
+   ],
+   "why": [
+    "每像素对应 100 ÷ 250 = 0.4 μm。用 75 乘以 0.4 得 30 μm，把比例倒过来会误算为 187.5 μm。",
+    "Each pixel spans 100 ÷ 250 = 0.4 μm. Multiply 75 by 0.4 to get 30 μm. Reversing the ratio gives 187.5 μm."
+   ],
+   "correct": 2
+  },
+  {
+   "case": [
+    "将相机的像素合并设置从 1 × 1 改为 2 × 2，物镜和中间倍率不变。给新拍的原始图加比例尺时，要注意什么？",
+    "You switch camera binning from 1 × 1 to 2 × 2 with the same optics. What changes when adding a scale bar to the new raw image?"
+   ],
+   "options": [
+    [
+     "每个输出像素对应的边长变为原来的 2 倍",
+     "Each output pixel spans twice the original length per side."
+    ],
+    [
+     "每个输出像素对应的边长不变",
+     "The length per output pixel stays the same."
+    ],
+    [
+     "每个输出像素对应的边长变为原来的 4 倍",
+     "Each output pixel spans four times the original length per side."
+    ]
+   ],
+   "why": [
+    "相邻的四个像素合为一个，覆盖面积变为四倍，横向和纵向长度各变为两倍。先核对新图的空间标定。",
+    "Four neighbouring pixels become one. The area quadruples but each side only doubles. Verify the new spatial calibration."
+   ],
+   "correct": 0
+  },
+  {
+   "case": [
+    "同一视野中的两层微球在低倍下都较清楚，改用数值孔径更大的物镜后，调焦时两层交替变清楚。怎样解释？",
+    "Two layers of beads look fairly sharp at low power. With a higher numerical aperture, the layers come into focus one at a time. Why?"
+   ],
+   "options": [
+    [
+     "微球之间的实际距离变大了",
+     "The actual spacing between the beads increased."
+    ],
+    [
+     "景深变小，两层难以同时清晰",
+     "The smaller depth of field makes it harder to see both layers sharply."
+    ],
+    [
+     "显微镜只能对最亮的一层成像",
+     "The microscope can image only the brightest layer."
+    ]
+   ],
+   "why": [
+    "在波长和介质等条件相同时，数值孔径增大通常使景深变小。比较不同层的微球时要注意焦平面的位置。",
+    "For the same wavelength and medium, increasing numerical aperture generally reduces depth of field. Note the focal plane when comparing layers."
+   ],
+   "correct": 1
+  }
+ ],
+ "scope": [
+  {
+   "case": [
+    "荧光显微镜说明书要求安装防紫外挡板，检查时发现挡板缺失。接下来怎么做？",
+    "A fluorescence microscope is missing the UV shield required by its manual. What should you do?"
+   ],
+   "options": [
+    [
+     "降低相机增益后开始观察",
+     "Reduce the camera gain before viewing."
+    ],
+    [
+     "暂不开启激发光，请老师检查防护装置",
+     "Leave excitation off and ask the instructor to check the safeguards."
+    ],
+    [
+     "缩短相机曝光时间后开始观察",
+     "Shorten the camera exposure before viewing."
+    ]
+   ],
+   "why": [
+    "相机增益和曝光设置不能替代光路防护。防护装置齐全并经确认后再使用，避免眼睛直视激发光。",
+    "Camera settings cannot replace optical safeguards. Have the protection checked before use and never look directly into the excitation light."
+   ],
+   "correct": 1
+  },
+  {
+   "case": [
+    "某微球主要在 470 nm 附近受激，主要在 525 nm 附近发光。哪组滤光片最匹配？",
+    "A bead is excited most strongly near 470 nm and emits mainly near 525 nm. Which filter pair fits best?"
+   ],
+   "options": [
+    [
+     "激发 515–535 nm，发射 460–480 nm",
+     "Excitation 515–535 nm, emission 460–480 nm"
+    ],
+    [
+     "激发 460–480 nm，发射 590–620 nm",
+     "Excitation 460–480 nm, emission 590–620 nm"
+    ],
+    [
+     "激发 460–480 nm，发射 515–535 nm",
+     "Excitation 460–480 nm, emission 515–535 nm"
+    ]
+   ],
+   "why": [
+    "激发滤光片选择照到微球上的波段，发射滤光片选择送往探测器的波段。两者分别需要覆盖 470 nm 和 525 nm。",
+    "The excitation filter selects light reaching the bead. The emission filter selects light reaching the detector. Their passbands should include 470 nm and 525 nm, respectively."
+   ],
+   "correct": 2
+  },
+  {
+   "case": [
+    "拍两组荧光标准片时，自动曝光分别用了 40 ms 和 160 ms。两张图的平均灰度相近，如何复核两组亮度？",
+    "Auto-exposure used 40 ms and 160 ms for two fluorescent reference slides. The images have similar mean pixel values. How should you recheck brightness?"
+   ],
+   "options": [
+    [
+     "统一照明、增益和曝光，在线性范围内重拍",
+     "Repeat with common illumination, gain and exposure in the linear range."
+    ],
+    [
+     "保留自动曝光，用同一伪彩色显示两张图",
+     "Keep auto-exposure and apply the same pseudocolour to both images."
+    ],
+    [
+     "保留两张原图，只比较其中最亮的像素",
+     "Keep both original images and compare only their brightest pixels."
+    ]
+   ],
+   "why": [
+    "曝光时间不同，探测器累积信号的时间也不同。换显示色彩或只看峰值都无法消除这种差异。",
+    "Different exposure times give the detector different intervals to collect light. Recolouring images or comparing peaks does not correct that difference."
+   ],
+   "correct": 0
+  },
+  {
+   "case": [
+    "一张荧光图中，微球区域的平均灰度为 125，邻近无微球区域的平均灰度为 25。假设背景均匀，扣除背景后的平均灰度是多少？",
+    "A bead region has mean intensity 125 and a nearby bead-free region has mean intensity 25. With uniform background, what is the corrected mean?"
+   ],
+   "options": [
+    [
+     "5",
+     "5"
+    ],
+    [
+     "100",
+     "100"
+    ],
+    [
+     "150",
+     "150"
+    ]
+   ],
+   "why": [
+    "背景对每个像素都有贡献。这里比较的是平均灰度，直接用 125 减 25 得 100。相除得到的是比值。",
+    "Background contributes to every pixel. For a corrected mean, subtract 25 from 125 to get 100. Division gives a ratio instead."
+   ],
+   "correct": 1
+  },
+  {
+   "case": [
+    "持续照亮固定在玻片上的荧光微球，焦点和光源稳定，信号却逐渐减弱。下一轮怎样检验是否发生了光漂白？",
+    "Stationary fluorescent beads dim during continuous illumination with stable focus and light output. How could you test for photobleaching?"
+   ],
+   "options": [
+    [
+     "每帧自动调高增益，观察亮度是否恢复",
+     "Increase gain automatically to restore brightness in each frame."
+    ],
+    [
+     "比较持续照明与仅拍摄时照明的同类视野",
+     "Compare matched fields under continuous and acquisition-only illumination."
+    ],
+    [
+     "在原视野延长每帧曝光，观察图像是否变亮",
+     "Use longer exposures in the same field to see if it brightens."
+    ]
+   ],
+   "why": [
+    "光漂白与累计激发光照射有关。保持采集设置一致，比较两种照明方式下信号衰减的程度，有助于区分光照影响和其他漂移。",
+    "Photobleaching depends on cumulative exposure to excitation light. Comparing signal loss under different illumination schedules with matched acquisition settings helps separate light exposure from other drift."
+   ],
+   "correct": 1
+  },
+  {
+   "case": [
+    "怀疑绿色微球的荧光串入红色通道，哪项对照最直接？",
+    "You suspect green bead fluorescence leaks into the red channel. Which control most directly tests this?"
+   ],
+   "options": [
+    [
+     "用仅含红色微球的片子，采集红色通道",
+     "Image a red-only slide in the red channel."
+    ],
+    [
+     "用不含任何微球的片子，采集绿色通道",
+     "Image a bead-free slide in the green channel."
+    ],
+    [
+     "用仅含绿色微球的片子，采集红色通道",
+     "Image a green-only slide in the red channel."
+    ]
+   ],
+   "why": [
+    "沿用原来的红色通道设置，检查只有绿色微球时能否看到对应信号。空白片可以估计背景，却无法显示绿色荧光是否串入。",
+    "Keep the original red-channel settings and look for signal at green bead positions. A blank estimates background but cannot reveal leakage from green beads."
+   ],
+   "correct": 2
+  },
+  {
+   "case": [
+    "软件只改变了同一张图的显示上下限，画面随即变亮。要判断微球信号是否改变，应该看什么？",
+    "A saved image looks brighter after changing only the display limits. What would tell you whether bead intensity values changed?"
+   ],
+   "options": [
+    [
+     "原始图像同一区域的像素值",
+     "Pixel values in the same region of the raw image"
+    ],
+    [
+     "调整前后两张屏幕截图的平均亮度",
+     "Average brightness of the two screenshots"
+    ],
+    [
+     "软件窗口中发亮区域的面积",
+     "Area that looks bright in the viewing window"
+    ]
+   ],
+   "why": [
+    "显示上下限决定灰度如何映射到屏幕亮度。只改变显示映射时，原始像素值保持不变。",
+    "Display limits map stored values to screen brightness. Changing that mapping alone leaves the raw values unchanged."
+   ],
+   "correct": 0
+  },
+  {
+   "case": [
+    "要比较不同视野中微球的总荧光。某个选区内 20 个像素的灰度总和为 900，背景平均每像素为 10。净总灰度是多少？",
+    "You want the integrated fluorescence of a bead. A 20-pixel region sums to 900 and mean background is 10 per pixel. What is its corrected sum?"
+   ],
+   "options": [
+    [
+     "890",
+     "890"
+    ],
+    [
+     "35",
+     "35"
+    ],
+    [
+     "700",
+     "700"
+    ]
+   ],
+   "why": [
+    "扣除的背景总量为 20 × 10 = 200，净总灰度为 900 − 200 = 700。若再除以 20，得到的是净平均灰度 35。",
+    "The region contributes 20 × 10 = 200 background units. Subtracting gives 700. Dividing by 20 would instead give the corrected mean of 35."
+   ],
+   "correct": 2
+  },
+  {
+   "case": [
+    "一张均匀发光的标准片在每幅图的中心都较亮，边缘较暗。把标准片平移后，亮区仍在画面中心。比较不同位置的微球前，先做什么？",
+    "A uniform fluorescent slide looks brightest in the centre even after the slide is moved. What should you check before comparing beads at different positions?"
+   ],
+   "options": [
+    [
+     "用均匀标准片检查视野内的照明和检测均匀性",
+     "Use the uniform slide to check illumination and detection across the field."
+    ],
+    [
+     "将各视野最亮像素都缩放到相同数值",
+     "Scale the brightest pixel in each field to the same value."
+    ],
+    [
+     "提高整幅图的曝光，直至边缘和中心同样明亮",
+     "Increase exposure until edge and centre look equally bright."
+    ]
+   ],
+   "why": [
+    "亮区固定在画面中，提示仪器响应可能随位置而变。统一缩放整幅图无法消除这种空间差异。",
+    "A bright zone fixed in image coordinates suggests a position-dependent response. Rescaling the entire image cannot remove that spatial variation."
+   ],
+   "correct": 0
+  }
+ ],
+ "spec": [
+  {
+   "case": [
+    "要测一种染料在带有浅黄色底色的溶剂中的吸光度，只关心染料本身。哪种空白最合适？",
+    "A dye is dissolved in a pale yellow solvent. You want the absorbance of the dye alone. What should you use as the blank?"
+   ],
+   "options": [
+    [
+     "装有纯水的同型比色皿",
+     "A matched cuvette of pure water"
+    ],
+    [
+     "未装液体的同型比色皿",
+     "An empty matched cuvette"
+    ],
+    [
+     "装有同批无染料溶剂的同型比色皿",
+     "A matched cuvette of the same solvent without dye"
+    ]
+   ],
+   "why": [
+    "溶剂本身也会吸光。用相同溶剂作空白，才能扣除这部分背景，单用纯水还会保留溶剂底色的影响。",
+    "The solvent absorbs some light. A matched solvent blank accounts for that contribution. A water blank would leave the solvent colour in the result."
+   ],
+   "correct": 2
+  },
+  {
+   "case": [
+    "方形比色皿有两面磨砂、两面抛光。已确认仪器的光束方向，应该怎样放入？",
+    "A square cuvette has two frosted and two polished faces. You know the beam direction. How should you insert it?"
+   ],
+   "options": [
+    [
+     "让光穿过两面抛光面",
+     "Pass the beam through the two polished faces."
+    ],
+    [
+     "让光穿过两面磨砂面",
+     "Pass the beam through the two frosted faces."
+    ],
+    [
+     "让光沿对角线穿过两个棱角",
+     "Align opposite corners with the beam."
+    ]
+   ],
+   "why": [
+    "抛光面是透光窗口。磨砂面会散射光，拿取时可握磨砂面，装入时保持透光窗口朝向一致。",
+    "The polished faces form the optical windows. Frosted faces scatter light. Hold the frosted sides and keep the window orientation consistent."
+   ],
+   "correct": 0
+  },
+  {
+   "case": [
+    "空白测完后，样品比色皿的透光面上留下指纹。若指纹使到达检测器的光减少，测得的吸光度会怎样变化？",
+    "After blanking, a fingerprint on the sample cuvette reduces the light reaching the detector. How does this affect the measured absorbance?"
+   ],
+   "options": [
+    [
+     "偏低",
+     "It reads too low."
+    ],
+    [
+     "偏高",
+     "It reads too high."
+    ],
+    [
+     "不变，已扣除空白",
+     "It stays unchanged because the blank has been subtracted."
+    ]
+   ],
+   "why": [
+    "仪器会把指纹造成的光损失计入样品。测量前应按说明书清洁透光面，再核对读数。",
+    "The instrument attributes the additional light loss to the sample. Clean the windows as directed and check the reading again."
+   ],
+   "correct": 1
+  },
+  {
+   "case": [
+    "想用现有比色皿测 260 nm 处的吸光度。下面哪项信息最能支持这只比色皿适用？",
+    "You need an absorbance reading at 260 nm. Which specification best establishes that the cuvette is suitable?"
+   ],
+   "options": [
+    [
+     "肉眼看起来无色透明",
+     "It looks clear and colourless."
+    ],
+    [
+     "光程标为 10 mm",
+     "It has a 10 mm path length."
+    ],
+    [
+     "标称透光范围为 200–800 nm",
+     "Its rated transmission range is 200–800 nm."
+    ]
+   ],
+   "why": [
+    "260 nm 位于紫外区。肉眼只能判断可见光下的透明度，光程标记也不能说明材料是否透过紫外光。",
+    "At 260 nm the instrument uses ultraviolet light. Visible clarity and path length do not establish UV transmission."
+   ],
+   "correct": 2
+  },
+  {
+   "case": [
+    "透明染料溶液相对于空白的透光率为 10%。吸光度是多少？",
+    "A clear dye solution transmits 10% as much light as the blank. What is its absorbance?"
+   ],
+   "options": [
+    [
+     "1.00",
+     "1.00"
+    ],
+    [
+     "0.10",
+     "0.10"
+    ],
+    [
+     "0.90",
+     "0.90"
+    ]
+   ],
+   "why": [
+    "先将 10% 写成 0.10，再计算 −log₁₀(0.10) = 1.00。0.90 是未透过光的比例，吸光度用对数表示。",
+    "Convert 10% to 0.10 before taking −log₁₀(0.10) = 1.00. The value 0.90 is the fraction of light lost, whereas absorbance uses a logarithmic scale."
+   ],
+   "correct": 0
+  },
+  {
+   "case": [
+    "样品量很少，普通比色皿内的液面只覆盖测量光束的一半。哪种处理能让光束完整穿过样品？",
+    "With a small sample, the liquid in a standard cuvette covers only half the beam. Which remedy lets the full beam pass through the sample?"
+   ],
+   "options": [
+    [
+     "延长采集时间，多次读数取均值",
+     "Extend acquisition time and average repeated readings."
+    ],
+    [
+     "改用与仪器光束位置匹配的微量比色皿",
+     "Use a low-volume cuvette matched to the beam position."
+    ],
+    [
+     "保留原比色皿，将读数乘以 2",
+     "Keep the cuvette and multiply the reading by two."
+    ]
+   ],
+   "why": [
+    "光束部分穿过空气，检测器收到的是多条路径的混合信号。比色皿的窗口位置和最低装液量都要匹配仪器。",
+    "Some light passes through air, so the detector receives a mixture of paths. Match the cuvette window and minimum fill volume to the instrument."
+   ],
+   "correct": 1
+  },
+  {
+   "case": [
+    "多次测得样品吸光度约为 −0.15，检查发现空白比色皿里残留了深色染料。应怎样处理？",
+    "A sample repeatedly reads about −0.15. You find dark dye residue in the blank cuvette. What should you do?"
+   ],
+   "options": [
+    [
+     "把负值全部改为零后报告",
+     "Report all negative readings as zero."
+    ],
+    [
+     "更换洁净空白，重新调零并复测",
+     "Use a clean blank, reblank and repeat the measurement."
+    ],
+    [
+     "取吸光度的绝对值后报告",
+     "Report the absolute value of the reading."
+    ]
+   ],
+   "why": [
+    "受污染的空白可能比样品透光更少，算出的相对吸光度就会为负。修改数值会掩盖参比错误。",
+    "A contaminated blank can transmit less light than the sample, producing a negative relative absorbance. Editing the number hides the reference error."
+   ],
+   "correct": 1
+  },
+  {
+   "case": [
+    "已知某染料在 520 nm 的吸光度高于 620 nm。若用 620 nm 测样品，却直接套用 520 nm 的标准曲线，最重要的问题是什么？",
+    "A dye absorbs more strongly at 520 nm than at 620 nm. A sample is read at 620 nm using the 520 nm calibration curve. What is the main issue?"
+   ],
+   "options": [
+    [
+     "两个波长下浓度和吸光度的对应关系不同",
+     "The concentration–absorbance relationship differs at the two wavelengths."
+    ],
+    [
+     "只要两次都扣了空白，就能通用同一曲线",
+     "Blank correction makes the same curve valid at both wavelengths."
+    ],
+    [
+     "同一染料只需按波长之比修正浓度",
+     "The ratio of wavelengths gives the concentration correction."
+    ]
+   ],
+   "why": [
+    "染料的吸光能力随波长变化。需要使用与样品测量波长和光程相匹配的标准曲线，不能直接按波长比换算。",
+    "The dye absorbs differently across its spectrum. Match the calibration wavelength and path length to the sample. A wavelength ratio cannot correct the mismatch."
+   ],
+   "correct": 0
+  },
+  {
+   "case": [
+    "已验证标准曲线的吸光度范围为 0.05–0.80，未知样品为 1.12，仪器未报错。该怎样判断定量结果？",
+    "The validated calibration range is 0.05–0.80 absorbance units. An unknown reads 1.12 with no instrument warning. How should you assess the result?"
+   ],
+   "options": [
+    [
+     "曲线的拟合度很高，可以直接外推",
+     "A very good curve fit justifies extrapolation."
+    ],
+    [
+     "仪器显示了数值，说明定量可靠",
+     "A displayed value establishes reliable quantification."
+    ],
+    [
+     "超出已验证范围，暂不能据此报告浓度",
+     "The result is outside the validated range for reporting concentration."
+    ]
+   ],
+   "why": [
+    "仪器能显示的范围可能大于方法能可靠定量的范围。先按已验证的方法让测量落在适用区间内，再计算浓度。",
+    "An instrument may display values beyond the range validated for quantification. Obtain a measurement within a validated range before calculating concentration."
+   ],
+   "correct": 2
+  }
+ ],
+ "plate": [
+  {
+   "case": [
+    "一台酶标仪采用上下贯通的光路测可见光吸光度。以下哪块孔板最适合这项测量？",
+    "A plate reader measures visible absorbance with light passing vertically through each well. Which plate is suitable?"
+   ],
+   "options": [
+    [
+     "在测量波长下透光的透明平底板",
+     "A clear flat-bottom plate that transmits the chosen wavelength"
+    ],
+    [
+     "用于顶读荧光的全黑不透光底板",
+     "An opaque black-bottom plate for top-read fluorescence"
+    ],
+    [
+     "用于发光检测的全白不透光底板",
+     "An opaque white-bottom plate for luminescence"
+    ]
+   ],
+   "why": [
+    "测透射光时，光必须穿过孔底才能到达探测器。选板时应检查孔底在目标波长下的透光性。",
+    "For transmission readings, light must pass through the well bottom to reach the detector. Check bottom transparency at the wavelength of interest."
+   ],
+   "correct": 0
+  },
+  {
+   "case": [
+    "换用另一型号的酶标仪，孔板在水平面旋转 180° 后也能放进托盘。怎样确认装板方向？",
+    "A plate fits a new reader tray in two orientations. How should you choose the orientation?"
+   ],
+   "options": [
+    [
+     "沿用原仪器上 A1 孔的位置",
+     "Use the A1 position from the previous reader."
+    ],
+    [
+     "让孔板上的文字正对操作者",
+     "Face the printed text towards the operator."
+    ],
+    [
+     "按本机托盘标识或说明书对齐 A1 孔",
+     "Align A1 with the tray marking or the reader manual."
+    ]
+   ],
+   "why": [
+    "托盘对 A1 孔的位置要求可能因机型而异。方向颠倒时，读数看似正常，软件中的孔位却可能对应错误的样品。",
+    "The required A1 position can vary by reader. A reversed plate may give plausible readings assigned to the wrong samples."
+   ],
+   "correct": 2
+  },
+  {
+   "case": [
+    "借用了同学保存的读板程序，程序选的是 384 孔板，手里实际为 96 孔板。启动前要改什么？",
+    "A saved reader method is set to a 384-well plate, but you have a 96-well plate. What should you change before starting?"
+   ],
+   "options": [
+    [
+     "只勾选程序中的前 96 个孔",
+     "Select only the first 96 positions in the method."
+    ],
+    [
+     "选择匹配的 96 孔板定义并核对读孔范围",
+     "Choose the matching 96-well definition and check the wells selected."
+    ],
+    [
+     "保留原程序，读完后每四个数取均值",
+     "Keep the method and average groups of four results."
+    ]
+   ],
+   "why": [
+    "孔板定义决定仪器去哪里读数。两种板的孔间距不同，单改读取数量无法纠正测量位置。",
+    "Plate definitions tell the reader where to measure. Different well spacing cannot be corrected by changing only the number of readings."
+   ],
+   "correct": 1
+  },
+  {
+   "case": [
+    "多个孔装有同一染料溶液，想扣除溶剂和孔板造成的背景。未启用光程校正，应怎样设置空白孔？",
+    "Several wells contain the same dye solution. With path length correction off, which blank accounts for both solvent and plate background?"
+   ],
+   "options": [
+    [
+     "用同板等体积的无染料溶剂孔",
+     "Use equal volumes of dye-free solvent on the same plate."
+    ],
+    [
+     "用同板未加液的空孔",
+     "Use empty wells on the same plate."
+    ],
+    [
+     "用颜色最浅的染料样品孔",
+     "Use wells with the palest dye samples."
+    ]
+   ],
+   "why": [
+    "空孔只反映部分孔板背景，无法扣除溶剂的贡献。空白应尽量匹配样品的溶剂、液量和板材。",
+    "Empty wells miss the solvent contribution. Match solvent, volume and plate material to the sample wells."
+   ],
+   "correct": 0
+  },
+  {
+   "case": [
+    "程序设置为扣除两个空白孔的均值。空白原始读数为 0.04 和 0.06，样品原始读数为 0.42。校正值是多少？",
+    "The reader subtracts the mean of two blanks. Raw blank readings are 0.04 and 0.06. The raw sample reading is 0.42. What is the corrected value?"
+   ],
+   "options": [
+    [
+     "0.32",
+     "0.32"
+    ],
+    [
+     "0.47",
+     "0.47"
+    ],
+    [
+     "0.37",
+     "0.37"
+    ]
+   ],
+   "why": [
+    "空白均值是 0.05，样品扣除一次后为 0.37。若软件已经给出校正值，导出后要避免再次扣除。",
+    "The mean blank is 0.05. Subtracting it once gives 0.37. If the software exports a corrected result, avoid subtracting the blank again."
+   ],
+   "correct": 2
+  },
+  {
+   "case": [
+    "三个平行孔的吸光度分别为 0.31、0.32 和 0.76。第三孔中心有明显气泡，首先该怎么处理？",
+    "Three replicate wells read 0.31, 0.32 and 0.76. A bubble is visible in the centre of the third well. What is the best first response?"
+   ],
+   "options": [
+    [
+     "保留原始值，记录并排除干扰后复测",
+     "Keep the data, note and resolve the interference, then remeasure."
+    ],
+    [
+     "直接用前两孔的均值替换第三孔",
+     "Replace the third reading with the mean of the first two."
+    ],
+    [
+     "把第三孔作为高浓度样品另列一组",
+     "Reclassify the third well as a high-concentration sample."
+    ]
+   ],
+   "why": [
+    "气泡可能改变穿过孔中心的光线，单次异常读数不足以判断浓度。保留原始记录和复测结果，才能追溯差异。",
+    "A bubble may deflect the measuring beam. A single discrepant value cannot establish a concentration difference. Retain both the original record and the repeat."
+   ],
+   "correct": 0
+  },
+  {
+   "case": [
+    "想知道指示液变色过程中哪一分钟的吸光度上升最快，应选择哪种读板方式？",
+    "You want to identify the minute with the fastest rise in absorbance as an indicator changes colour. Which read type fits?"
+   ],
+   "options": [
+    [
+     "在最后一分钟做一次全波长扫描",
+     "Run one wavelength scan in the last minute."
+    ],
+    [
+     "固定波长，先读起始值，此后每分钟读一次",
+     "Record a baseline and read at a fixed wavelength every minute."
+    ],
+    [
+     "在最后一分钟读取多个平行孔",
+     "Read several replicate wells in the last minute."
+    ]
+   ],
+   "why": [
+    "比较每分钟的变化需要多个时间点。动力学模式保留时间信息，单次终点值或光谱无法还原此前的变化速度。",
+    "Comparing rates requires multiple time points. A kinetic read retains timing information. One endpoint or spectrum cannot reconstruct earlier rates."
+   ],
+   "correct": 1
+  },
+  {
+   "case": [
+    "动力学读板中，托盘回到了起始位置，但软件仍显示正在运行。应该何时取板？",
+    "During a kinetic run, the plate carrier returns to its starting position while the software still shows the run is active. When can you remove the plate?"
+   ],
+   "options": [
+    [
+     "托盘第一次停稳后",
+     "At the first pause in carrier movement"
+    ],
+    [
+     "软件确认整次读板完成并允许取板后",
+     "When the software confirms completion and permits removal"
+    ],
+    [
+     "第一组数值出现在屏幕后",
+     "When the first set of readings appears"
+    ]
+   ],
+   "why": [
+    "部分机型在两轮读数之间也会短暂停靠。提前取板会中断测量，还可能与托盘后续运动发生冲突。",
+    "Some carriers pause between read cycles. Removing the plate early can interrupt measurements and interfere with further carrier movement."
+   ],
+   "correct": 1
+  },
+  {
+   "case": [
+    "同一标准液在外圈孔的读数普遍偏离内圈。原计划把甲组全放外圈、乙组全放内圈。怎样避免把位置影响误当成组间差异？",
+    "The same standard reads differently at the edge and centre. Group A was assigned to edge wells and group B to inner wells. How can you separate group differences from position effects?"
+   ],
+   "options": [
+    [
+     "甲组只在外圈、乙组只在内圈，各多加几个重复",
+     "Add replicates of A at the edge and of B in the centre."
+    ],
+    [
+     "对整块板的两组读数统一扣除同一空白均值",
+     "Subtract the same blank mean from both groups across the plate."
+    ],
+    [
+     "让两组都覆盖内外圈，并分散设置标准孔",
+     "Distribute both groups and reference wells across edge and inner positions."
+    ]
+   ],
+   "why": [
+    "当组别和位置完全重合时，增加同位置的重复仍无法区分两者。分散排布并检查标准孔的空间分布，有助于识别位置偏差。",
+    "Replicating the same layout leaves group and position confounded. Distributing groups and examining reference readings across the plate helps reveal positional bias."
+   ],
+   "correct": 2
+  }
+ ]
+}
