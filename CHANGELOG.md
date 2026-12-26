@@ -6,6 +6,9 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- Add the public global copepod catalogue under Live feeds with 15,187 entries, field records, search and CSV exports. Keep externally linked figures off the site.
+- Serve small preview images in both catalogues and load full-resolution media on demand. The microalgae catalogue now displays references for 6,407 records with 57 additional credited images.
+
 - Publish Compact 12 at the existing uncultured microalgae route with all 8,228 records, evidence, local surveys and downloads. Reference images that require permission remain linked, with a local-only option for readers who have the original file.
 - Use a transparent Oocystis illustration based on the team micrograph for the website header, footer and favicon.
 - Added the bilingual website, team resource collection and interactive laboratory lessons, including 12 instrument simulations and 120 practice questions. All devices now use the same site. Retired public pages and news links redirect to the new sections. The public sitemap and IndexNow only list the new pages.

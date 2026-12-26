@@ -11,7 +11,7 @@ const scopes={cn:'同一城市、海区或地理区域至少 2 个不同文库�
 const prov=g=>db.rules[g][0],sal=g=>db.rules[g][1],desc=g=>db.rules[g][2],water=r=>db.water[r][0];
 const focus=['V4C000202047','V4C000315404','V4C000293991','V4C000000092','V4C000208865','V4C000243585'];
 const cnTxt=x=>x.provinces.map(p=>{let a=x.a1.filter(([g])=>prov(g)===p);return p+(a.length>1?' '+a.length+' 区，最多 '+Math.max(...a.map(([g,rs])=>rs.length))+' 库':' '+a[0][1].length+' 库')}).join(' · ');
-const wtxt=x=>x.a2.map(([g,r])=>g+' '+r[0]).join(' · '),sh=x=>x.tax[5]||x.tax[2],photo=x=>x.ps.find(([k])=>db.pics[k]?.has && element9(k));
+const wtxt=x=>x.a2.map(([g,r])=>g+' '+r[0]).join(' · '),sh=x=>x.tax[5]||x.tax[2],photo=x=>photoEntries(x);
 function displayCN(x){
  return x.provinces.map(p=>{let a=x.a1.filter(([g])=>prov(g)===p),t=p+(a.length>1?' '+a.length+' 区，最多 '+Math.max(...a.map(([g,rs])=>rs.length))+' 库':' '+a[0][1].length+' 库');return val('region')===p?'<span class="act">'+esc(t)+'</span>':esc(t)}).join(' · ')
 }
@@ -106,7 +106,7 @@ function filter(){
  const useCN=scopeCN(f);
  queryTerms=val('find').trim().toLowerCase().split(/\s+/).filter(Boolean);
  const totals=Object.fromEntries(facetIds.map(k=>[k,Object.create(null)]));
- filtered=[];
+ filtered=[];const counts={all:0,has:0,added:0};
  for(const x of arr){
   if(gMode==='first'&&!x.first12||gMode==='more'&&!x.ad12?.length)continue;
   if(coastMode&&!x.z11[coastMode])continue;
@@ -115,6 +115,8 @@ function filter(){
   if(!check12(x,x.placeTerms,val('nation12')))continue;
   if(x.placeTerms.length&&!x.gpick?.length&&!x.areas.some(a=>siteText(x,a))&&!x.examples.some(a=>siteText(x,a)))continue;
   const ok=match(x,f);
+  if(ok){counts.all++;if(photo(x))counts.has++;if(suppIndex[x.id])counts.added++}
+  if(!photoMatches(x))continue;
   if(ok){x.max=maxn(x.areas.filter(a=>siteOk(a,f)&&siteText(x,a)).map(a=>a.n));filtered.push(x)}
   for(const k of facetIds){
    if(k==='scope')continue;
@@ -136,7 +138,7 @@ function filter(){
   }
   $(k).title=$(k).selectedOptions[0].textContent;
  }
- $('liveN').textContent=fmt(filtered.length)+ui(' 型',' types');
+ updateBar(counts);$('liveN').textContent=fmt(filtered.length)+ui(' 型',' types');
 
  const sort=val('sort'),rank=x=>focus.includes(x.id)?focus.indexOf(x.id):999,byKey=(a,b)=>a.id.localeCompare(b.id);
  filtered.sort((a,b)=>{
@@ -206,7 +208,7 @@ async function personalImages(e){
   for(const [,id,type,code] of source.matchAll(/id="ph(\w+)">data:(image\/(?:jpeg|webp|png|gif));b85,([^<]+)<\/script>/g)){
    if(!webPhotos.has(id))offlinePhotos.set(id,[type,code])
   }
-  render()
+  filter()
   out.textContent=ui('已在本机载入 '+offlinePhotos.size+' 张参考图，仅供个人研究。','Loaded '+offlinePhotos.size+' images on this device for personal research only.')
   $('clearLocal').hidden=false
  }catch{
@@ -215,7 +217,7 @@ async function personalImages(e){
 }
 function clearLocal(){
  for(const url of localUrls.values())URL.revokeObjectURL(url)
- localUrls.clear();offlinePhotos.clear();$('localStatus').textContent='';$('clearLocal').hidden=true;render()
+ localUrls.clear();offlinePhotos.clear();$('localStatus').textContent='';$('clearLocal').hidden=true;filter()
 }
 let loaded=0
 async function tableBytes(key,initial=false){
@@ -361,6 +363,7 @@ function same11(label){
 function has11(k){return byid.has(k)}
 
 function short9(t){
+ if(t==='原表对照'||t==='同属参考')return t;
  if(t.includes('同纲'))return '同纲对照';
  if(t.includes('同目'))return '同目对照';
  if(t.includes('同科'))return '同科对照';
@@ -371,19 +374,209 @@ function short9(t){
  if(t.includes('编号'))return '同号材料';
  return '参考材料'
 }
-const broad9=t=>['旧表对照','同科对照','同目对照','同纲对照'].includes(short9(t));
-const thumb9=im=>im?'<span class="mini9 '+(broad9(im[1])?'amber9':'')+'"><img loading="lazy" decoding="async" alt="'+esc(db.pics[im[0]].taxon)+'" title="'+esc(im[1]+' · '+db.pics[im[0]].taxon)+'" src="'+src9(im[0])+'"><span>'+(privateRef(im[0])?ui('仅供个人研究','Personal use'):short9(im[1]))+'</span></span>':'';
+const broad9=t=>['原表对照','旧表对照','同科对照','同目对照','同纲对照'].includes(short9(t));
+// Supplementary figures are an independent display layer. Keep original x.ps, reference fields and exports intact.
+const displayMemo=new Map()
+function addRef(x){
+ const v=suppIndex[x.id]
+ if(!v)return null
+ if(displayMemo.has(x.id))return displayMemo.get(x.id)
+ const [k,m,z]=v
+ let t,why
+ if(m==='属'){
+  t='同属参考';why='按候选记录中的 '+z+' 属名匹配。图中材料的物种和株系不代表本序列型。'
+ }else if(m==='线索'){
+  t='属名线索';why='现有注释中出现 '+z+'，但归属仍待核实。仅展示这一属的形态。'
+ }else if(m==='旧'){
+  t='原表对照';why='原表参考材料为 '+db.pics[x.ps[0][0]].taxon+'。这里另选该参考属（'+z+'）的可展示图片，候选本身的属名仍待核实。'
+ }else{
+  const rank=m.slice(-1)
+  t='同'+rank+'对照';why='按本库的分类路径，两者均列入 '+z+'。只作'+rank+'级形态对照，不能由此推定候选的属种、外观或大小。'
+ }
+ const result=[k,t,why]
+ displayMemo.set(x.id,result)
+ return result
+}
+function displayRefs(x){
+ const a=addRef(x)
+ if(!a)return x.ps
+ return offlinePhotos.size&&x.ps.some(([k])=>element9(k))?[...x.ps,a]:[a,...x.ps]
+}
+function photoEntries(x){
+ return displayRefs(x).find(([k])=>db.pics[k]?.has&&element9(k))
+}
+
+let visualMode='all'
+function photoMatches(x){
+ const r=suppIndex[x.id]
+ if(visualMode==='all')return true
+ if(visualMode==='has')return !!photo(x)
+ if(visualMode==='added')return !!r
+ return false
+}
+function updateBar(counts){
+ const keys=['all','has','added']
+ for(const k of keys){
+  const b=$('visual-'+k)
+  b.setAttribute('aria-pressed',String(k===visualMode))
+  b.querySelector('b').textContent=fmt(counts[k])
+ }
+}
+function startPhotos(){
+ $('visualButtons').onclick=e=>{
+  const b=e.target.closest('button[data-mode]')
+  if(!b||b.getAttribute('aria-pressed')==='true')return
+  visualMode=b.dataset.mode;filter()
+ }
+ if(en){
+  $('atlasLaunch').querySelector('span').textContent='New images'
+  $('hdRetry').textContent='Retry'
+  $('zprev').textContent='← Previous'
+  $('znext').textContent='Next →'
+  $('atlasTitle').textContent='New reference images'
+  $('atlasQuery').placeholder='Search by taxon'
+  const modes={all:'All',lm:'Light microscopy',em:'Electron microscopy',ill:'Illustrations'}
+  for(const e of document.querySelectorAll('[data-kind24]'))e.textContent=modes[e.dataset.kind24]
+  document.querySelector('.atlasMessage').lastChild.textContent=' Full gallery, independent of candidate filters. Open a picture for credit and licence. Use the arrow keys to browse.'
+  $('zguide').textContent='For morphological comparison only. Click to toggle between fitted and actual size.'
+  $('visual-all').firstChild.textContent='All '
+  $('visual-has').firstChild.textContent='With images '
+  $('visual-added').firstChild.textContent='Newly illustrated '
+  $('visualNote').textContent='Images show reference material only. Select a thumbnail to enlarge and compare.'
+ }
+}
+
+function picLabel(im){
+ const [k,t]=im
+ if(privateRef(k))return ui('仅供个人研究','Personal use')
+ if(t==='原表对照'||t==='同属参考')return t
+ if(t==='参考种同名图')return '参考种同名'
+ if(t==='同属形态示例')return '同属参考'
+ return short9(t)
+}
+function picHtml(k,cls=''){
+ const v=db.pics[k],img='<img loading="lazy" decoding="async" src="'+src9(k)+'" alt="'+esc(v.taxon)+'">'
+ if(!v.panel)return '<span class="frameRef '+cls+'">'+img+'</span>'
+ const [w,h,x,y,r,b]=v.panel
+ const st='width:'+100*w/r+'%;height:'+100*h/b+'%;left:'+-100*x/r+'%;top:'+-100*y/b+'%;'
+ return '<span class="frameRef '+cls+'"><span class="areaRef" style="aspect-ratio:'+r+'/'+b+';width:min(100cqw,'+(100*r/b)+'cqh)"><img loading="lazy" decoding="async" style="'+st+'" src="'+src9(k)+'" alt="'+esc(v.taxon)+'"></span></span>'
+}
+function thumb9(im){
+ if(!im)return ''
+ const [k,t]=im,v=db.pics[k]
+ const count=(extraViews[k]?.length||0)+1
+ const title=ui('放大参考图','Enlarge')+' · '+v.taxon+(count>1?' · '+count+' 张可对照':'')
+ return '<button type="button" data-photo8="'+esc(k)+'" class="mini9 '+(broad9(t)||t==='属名线索'?'amber9':'')+'" title="'+esc(title)+'" aria-label="'+esc(title)+'">'+picHtml(k)+(count>1?'<span class="nRef" aria-hidden="true">+'+(count-1)+'</span>':'')+'<span class="legendRef">'+esc(picLabel(im))+'</span></button>'
+}
+function captionFor(im){
+ if(!im)return ''
+ const v=db.pics[im[0]]
+ const suffix=v.panelNote||v.panel?.[6]||(/示意|历史|线描/.test(v.kind||'')?v.kind:'')
+ return '<div class="belowRef"><span>'+ui('图示','Fig.')+'</span> <i>'+esc(v.taxon)+'</i>'+(suffix?' <small>· '+esc(suffix)+'</small>':'')+'</div>'
+}
+function authorLine(k){
+ const v=db.pics[k]
+ const origin=href(v.source,v.credit||'查看图源')
+ const license=href(v.license_url,v.license||'许可见原页')
+ return '<div class="attrRef">'+origin+' &nbsp; '+license+(v.kind?' · 缩略图按比例缩放':'')+'</div>'
+}
+function strip8(k){
+ const more=extraViews[k]||[]
+ if(!more.length)return ''
+ return '<div class="strip8"><strong>与图示材料同属的其他参考图</strong><div>'+more.map(z=>{
+  const v=db.pics[z]
+  return '<button type="button" data-photo8="'+esc(z)+'" data-base8="'+esc(k)+'">'+picHtml(z)+'<i>'+esc(v.taxon)+'</i><small>'+esc(v.kind||'参考材料')+'</small></button>'
+ }).join('')+'</div></div>'
+}
+function setupPicture(){
+ const box=$('zoom8'),original=makeOriginalViewer()
+ let series=[],idx=0,origin='',label='',gallery=false
+ initAtlas((items,n)=>{gallery=true;series=items;origin=ui('新增参考图集','New reference images');label='';showAt(n)})
+ function showAt(n){
+  idx=(n+series.length)%series.length
+  const k=series[idx],v=db.pics[k],r=v.f8
+  $('zname8').textContent=[v.taxon,v.strain].filter(Boolean).join('  ')
+  $('zp8').classList.remove('full9');$('zp8').src=src9(k);$('zp8').alt=v.taxon
+  const cue=gallery?'':idx===0?label:ui('与首图同属的参考材料','Same genus as the first image')
+  $('zmeta').textContent=[origin,cue,privateRef(k)?ui('仅供个人研究','Personal use'):'',v.kind,v.panel?.[6],v.panelNote].filter(Boolean).join('　·　')
+  $('zcap8').textContent=[r.size?r.scope+'　'+r.size:'',r.estimate?'图中估读　'+r.estimate:'',!v.kind?r.form:'',r.extra,r.note].filter(Boolean).join(' ')
+  $('zsrc8').innerHTML=authorLine(k)
+  $('zs8').textContent=(idx+1)+' / '+series.length
+  $('ztools').hidden=series.length<2
+  if(!box.open)box.showModal()
+  const id=photoId(k)
+  const src=webPhotos.has(id)?'originals/'+id+'.'+originalExt[id]:''
+  original.display($('zp8'),src,$('hdStatus'),$('hdRetry'),en)
+  box.scrollTop=0;box.scrollLeft=0
+ }
+ function openPicture(e){
+  const b=e.target.closest('[data-photo8],[data-scroll8]');if(!b)return
+  if(b.dataset.scroll8){
+   const to=$(b.dataset.scroll8)
+   if(to.id==='inner'){$('modal').scrollTop=0;$('close').focus({preventScroll:true});return}
+   to.scrollIntoView({block:'start'});to.focus({preventScroll:true});return
+  }
+  e.stopPropagation()
+  const k=b.dataset.photo8,base=b.dataset.base8||k
+  const id=b.closest('article')?.dataset.id||$('title').textContent.split(/\s+/)[0],x=byid.get(id)
+  gallery=false;origin=id
+  const raw=x&&displayRefs(x).find(z=>z[0]===base)
+  label=raw?raw[1]:'形态参考'
+  series=[base,...(extraViews[base]||[])]
+  showAt(Math.max(0,series.indexOf(k)))
+ }
+ $('inner').addEventListener('click',openPicture)
+ $('grid').addEventListener('click',openPicture)
+ $('zprev').onclick=()=>showAt(idx-1);$('znext').onclick=()=>showAt(idx+1)
+ box.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();showAt(idx+(e.key==='ArrowRight'?1:-1))}
+ })
+ $('zp8').onclick=()=>{const full=$('zp8').classList.toggle('full9');box.scrollLeft=full?(box.scrollWidth-box.clientWidth)/2:0;box.scrollTop=0}
+ $('zp8').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('zp8').click()}}
+ $('zclose8').onclick=()=>box.close()
+ box.addEventListener('click',e=>{if(e.target===box)box.close()})
+ box.addEventListener('close',()=>{if(!box.open){original.release();$('zp8').removeAttribute('src')}})
+}
+
+let atlasKeys=[],atlasKind='all'
+function populateAtlas(){
+ const q=$('atlasQuery').value.trim().toLowerCase()
+ const kindOf=v=>/电镜/.test(v.kind)?'em':/历史|示意/.test(v.kind)?'ill':'lm'
+ const rows=entries(suppImages).filter(([k,v])=> (atlasKind==='all'||atlasKind===kindOf(v)) && [v.taxon,v.note||v.f8.note].join(' ').toLowerCase().includes(q))
+ const initial=['Warnowia','Gymnodinium','Hemiaulus','Prasinoderma','Chlamydomonas','Phaeocystis','Triparma','Scotinosphaera','Paraphysomonas','Prorocentrum']
+ const order=v=>{const i=initial.indexOf(v.taxon.split(' ')[0]);return i<0?100:i}
+ rows.sort((a,b)=>order(a[1])-order(b[1])||a[1].taxon.localeCompare(b[1].taxon,'en'))
+ atlasKeys=rows.map(pair=>pair[0])
+ $('atlasCounter').textContent=rows.length+ui(' 张 · ',' images · ')+new Set(rows.map(([,v])=>v.taxon.split(' ')[0])).size+ui(' 属',' genera')
+ $('atlasGrid').innerHTML=rows.map(([k,v])=>'<button type="button" data-atlas24="'+k+'">'+picHtml(k)+'<span><i>'+esc(v.taxon)+'</i><small>'+esc(v.kind)+(v.panel?' · '+esc(v.panel[6]):v.panelNote?' · '+esc(v.panelNote):'')+'</small></span></button>').join('')
+ $('atlasNone').hidden=!!rows.length
+ for(const e of document.querySelectorAll('[data-kind24]'))e.setAttribute('aria-pressed',String(e.dataset.kind24===atlasKind))
+ $('atlas24').scrollTop=0
+}
+function initAtlas(open){
+ const dialog=$('atlas24')
+ const reset=()=>{atlasKind='all';$('atlasQuery').value='';populateAtlas()}
+ $('atlasLaunch').onclick=()=>{reset();dialog.showModal();dialog.scrollTop=0}
+ $('atlasClose').onclick=()=>dialog.close()
+ $('atlasQuery').oninput=populateAtlas
+ $('atlasReset').onclick=reset
+ for(const e of document.querySelectorAll('[data-kind24]'))e.onclick=()=>{atlasKind=e.dataset.kind24;populateAtlas()}
+ $('atlasGrid').onclick=e=>{
+  const b=e.target.closest('[data-atlas24]')
+  if(b)open(atlasKeys,atlasKeys.indexOf(b.dataset.atlas24))
+ }
+}
 
 function render(){
  let pages=Math.max(1,Math.ceil(filtered.length/per));page=Math.max(1,Math.min(pages,page));
  const show=filtered.slice((page-1)*per,page*per),nav='<button data-p="prev" '+(page===1?'disabled':'')+'>上一页</button><input aria-label="当前页，输入后按回车" inputmode="numeric" value="'+page+'"><span class="muted"> / '+pages+'</span><button data-p="next" '+(page===pages?'disabled':'')+'>下一页</button>';
  for(const el of [$('top'),$('bottom')])el.innerHTML=filtered.length?nav:'';
  $('grid').hidden=table;$('rows').hidden=!table;$('zero').hidden=!!filtered.length;$('view').textContent=table?'卡片视图':'表格视图';
- $('rows').innerHTML=!table||!show.length?'':rows(['型编号 / 范围','分类线索','中国达标省份或海区','样品来源与盐度','各洲检出单元','培养核查','明细'],show.map(x=>tr(['<b class="tname">'+esc(x.id)+'</b><div class="pills">'+badge(x)+'</div>','<div class="head7">'+groupPill(x)+'<b>'+esc(x.tax[1])+'</b></div>'+taxLine(x),(displayCN(x)||'未达条件'),putSamples(x),esc(wtxt(x)||'—'),esc(x.why),'<button>查看</button>'+(x.ps.length?'<br><button class="quick8" data-q8="1">参考特征</button>':'')],x.id)),'tabular');
+ $('rows').innerHTML=!table||!show.length?'':rows(['型编号 / 范围','分类线索','中国达标省份或海区','样品来源与盐度','各洲检出单元','培养核查','明细'],show.map(x=>tr(['<b class="tname">'+esc(x.id)+'</b><div class="pills">'+badge(x)+'</div>','<div class="head7">'+groupPill(x)+'<b>'+esc(x.tax[1])+'</b></div>'+taxLine(x),(displayCN(x)||'未达条件'),putSamples(x),esc(wtxt(x)||'—'),esc(x.why),'<button>查看</button>'+(displayRefs(x).length?'<br><button class="quick8" data-q8="1">参考特征</button>':'')],x.id)),'tabular');
  $('grid').innerHTML=table?'':show.map(x=>{
   const im=photo(x),img=thumb9(im);
   const label=!im&&x.ps.some(([k])=>privateRef(k))?'<span class="local-ref">'+ui('配图仅供个人研究 · 查看出处','Personal research · View source')+'</span>':'';
-  return '<article role="button" tabindex="0" data-id="'+esc(x.id)+'"><div class="between"><span class="code">'+esc(x.id)+'</span><div class="pills">'+badge(x)+'</div></div><div class="intro">'+img+'<div>'+label+'<div class="head7">'+groupPill(x)+'<h3>'+esc(x.tax[1])+'</h3></div>'+taxLine(x)+'</div></div><div class="evid"><div class="evline"><b>中国</b><span>'+(displayCN(x)||'未达同区两库')+'</span></div><div class="evline"><b>'+x.nc+' 洲</b><span>'+highlight(x.a2.map(z=>z[0]),val('ct'))+'</span></div><div class="evline"><b>'+(val('scope')==='world'&&!val('region')&&!val('count')?'示例':'来源')+'</b><span>'+putSamples(x)+(x.z11.n&&(coastMode||val('region')==='广东省'||/湛江|英罗湾|安铺湾/.test(val('find')))?'<div style="color:#156457;font-size:13px;font-weight:600">湛江侧 '+x.z11.ns+' 站 · 海水 '+x.z11.nw+' 库 · 沉积物 '+(x.z11.n-x.z11.nw)+' 库'+(x.z11.again?'<br>夏冬海水同站 '+esc(x.z11.ss.join('、')):'')+'</div>':'')+'</span></div></div><div class="foot"><span>'+x.seq.length+' bp　·　'+esc(x.why)+'</span>'+(x.ps.length?'<button type="button" class="quick8" data-q8="1">参考特征</button>':'')+'<button aria-label="查看 '+esc(x.id)+' 的证据">查看证据 ›</button></div></article>'
+  return '<article role="button" tabindex="0" data-id="'+esc(x.id)+'"><div class="between"><span class="code">'+esc(x.id)+'</span><div class="pills">'+badge(x)+'</div></div><div class="intro">'+img+'<div>'+label+'<div class="head7">'+groupPill(x)+'<h3>'+esc(x.tax[1])+'</h3></div>'+taxLine(x)+captionFor(im)+'</div></div><div class="evid"><div class="evline"><b>中国</b><span>'+(displayCN(x)||'未达同区两库')+'</span></div><div class="evline"><b>'+x.nc+' 洲</b><span>'+highlight(x.a2.map(z=>z[0]),val('ct'))+'</span></div><div class="evline"><b>'+(val('scope')==='world'&&!val('region')&&!val('count')?'示例':'来源')+'</b><span>'+putSamples(x)+(x.z11.n&&(coastMode||val('region')==='广东省'||/湛江|英罗湾|安铺湾/.test(val('find')))?'<div style="color:#156457;font-size:13px;font-weight:600">湛江侧 '+x.z11.ns+' 站 · 海水 '+x.z11.nw+' 库 · 沉积物 '+(x.z11.n-x.z11.nw)+' 库'+(x.z11.again?'<br>夏冬海水同站 '+esc(x.z11.ss.join('、')):'')+'</div>':'')+'</span></div></div><div class="foot"><span>'+x.seq.length+' bp　·　'+esc(x.why)+'</span>'+(displayRefs(x).length?'<button type="button" class="quick8" data-q8="1">参考特征</button>':'')+'<button aria-label="查看 '+esc(x.id)+' 的证据">查看证据 ›</button></div></article>'
  }).join('')
  translateControls()
 }
@@ -393,41 +586,19 @@ const sourceName=s=>s==='55296'||s==='84926'?'瑞典项目 '+s:s;
 function rp(v){return '<i>'+esc(v.taxon)+'</i>'+(v.strain?' <span class="strain8">'+esc(v.strain)+'</span>':'')}
 const labelValue=(label,txt)=>txt?'<div class="pair8"><dt>'+esc(label)+'</dt><dd>'+esc(txt)+'</dd></div>':'';
 function refPanels(x){
- if(!x.ps.length)return '<p class="unpaired9">暂无可核对的参考图。'+(x.tax[2]&&x.tax[2]!=='分类未定'?'本型的分类线索为 '+esc(x.tax[1])+'。':'')+'</p>';
- const sections=x.ps.map(([k,t,why])=>{
+ if(!displayRefs(x).length)return '<p class="unpaired9">暂无可核对的参考图。'+(x.tax[2]&&x.tax[2]!=='分类未定'?'本型的分类线索为 '+esc(x.tax[1])+'。':'')+'</p>';
+ const sections=displayRefs(x).map(([k,t,why])=>{
   const v=db.pics[k],r=v.f8;
   const src=v.has?src9(k):'';
   const graphic=src?'<button class="pic8" type="button" data-photo8="'+esc(k)+'" aria-label="放大 '+esc(v.taxon)+' 参考图"><img alt="'+esc([v.taxon,v.strain].filter(Boolean).join(' '))+'" src="'+src+'"><span>放大查看</span></button>':'';
   const links=uniq([v.source,r.url,r.url2].filter(Boolean));
   const origins=links.map((u,i)=>href(u,(u===v.source?(src?'原图':'原文')+(u===r.url?(r.scope==='图中估读'?'及标尺':r.size?'及尺寸资料':'及图注'):''):u===r.url?'尺寸与形态资料':'补充资料'))).join('　');
-  return '<section class="pan8 '+(broad9(t)?'broad9':'')+'"><h3>'+(broad9(t)?'分类参考':'既有近缘参考')+' · '+esc(t)+'</h3><div class="ref8 '+(src?'':'plain8')+'">'+graphic+'<div><div class="name8">'+rp(v)+'</div>'+personal(k)+'<dl>'+
-  labelValue(r.scope,r.size||'未列可靠尺寸')+labelValue('图中估读',r.estimate)+labelValue(r.what,r.form)+labelValue('图中可见',r.extra)+labelValue('说明',r.note)+'</dl>'+
-  '<div class="src8">'+origins+'</div></div></div><p class="why8">'+esc(why)+'</p>'+
+  return '<section class="pan8 '+(broad9(t)?'broad9':'')+'"><h3>'+(addRef(x)?.[0]===k?'补充图示':broad9(t)?'分类参考':'原表参考')+' · '+esc(t)+'</h3><div class="ref8 '+(src?'':'plain8')+'">'+graphic+'<div><div class="name8">'+rp(v)+'</div>'+personal(k)+'<dl>'+
+  (v.kind?'':labelValue(r.scope,r.size||'未列可靠尺寸'))+labelValue('图中估读',r.estimate)+labelValue(r.what,r.form)+labelValue('图中可见',r.extra)+labelValue('说明',r.note)+'</dl>'+
+  '<div class="src8">'+origins+(src?authorLine(k):'')+'</div></div></div><p class="why8">'+esc(why)+'</p>'+(src?strip8(k):'')+
   '<details class="cred8"><summary>资料出处与图像说明</summary><p>'+esc(r.label||'')+' '+(r.url?href(r.url,'查看资料'):'')+' '+(r.url2?href(r.url2,'查看补充资料'):'')+'</p><p>'+href(v.source,v.credit||'来源')+'　'+href(v.license_url,v.license||'')+(v.raw&&v.raw!==v.source?'　'+href(v.raw,'图像来源'):'')+'</p>'+(r.full?'<p>'+esc(r.full)+'</p>':'')+'</details></section>'
  }).join('');
- return '<div id="refs8" tabindex="-1"><div class="refLead8"><span>尺寸和形态只描述参考材料。</span><button class="back8" data-scroll8="cn9">查看检出 ↓</button></div>'+sections+'</div>'
-}
-function setupPicture(){
- const box=$('zoom8');
- $('inner').addEventListener('click',e=>{
-  const b=e.target.closest('[data-photo8],[data-scroll8]');if(!b)return;
-  if(b.dataset.scroll8){
-   const to=$(b.dataset.scroll8);
-   if(to.id==='inner'){$('modal').scrollTop=0;$('close').focus({preventScroll:true});return}
-   to.scrollIntoView({block:'start'});to.focus({preventScroll:true});return
-  }
-  const k=b.dataset.photo8,v=db.pics[k];
-  $('zname8').textContent=[v.taxon,v.strain].filter(Boolean).join('  ');
-  $('zp8').classList.remove('full9');$('zp8').src=src9(k);$('zp8').alt=v.taxon;
-  $('zcap8').textContent=(privateRef(k)?ui('仅供个人研究 · ','For personal research only · '):'')+v.f8.scope+'　'+(v.f8.size||'未列可靠尺寸')+(v.f8.estimate?'　图中估读　'+v.f8.estimate:'');
-  $('zcap8').textContent+='　'+[v.f8.form,v.f8.note,'点击图片切换原始像素与适应窗口。'].filter(Boolean).join(' ');
-  box.showModal();box.scrollTop=0;box.scrollLeft=0
- });
- $('zp8').onclick=()=>{const full=$('zp8').classList.toggle('full9');box.scrollLeft=full?(box.scrollWidth-box.clientWidth)/2:0;box.scrollTop=0};
- $('zp8').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('zp8').click()}};
- $('zclose8').onclick=()=>box.close();
- box.addEventListener('click',e=>{if(e.target===box)box.close()});
- box.addEventListener('close',()=>{$('zp8').removeAttribute('src')})
+ return '<div id="refs8" tabindex="-1"><div class="refLead8"><span>图中形态与尺寸仅描述参考材料，不能据此鉴定候选序列。</span><button class="back8" data-scroll8="cn9">查看检出 ↓</button></div>'+sections+'</div>'
 }
 function refFields(x){
  const vv=x.ps.map(([k,t,w])=>[db.pics[k],t,w]);
@@ -470,7 +641,7 @@ function detail(x,jump=false){
  if(x.refs.length)body+=rows(['记录类型','登录号 / 索引','参考名称','株号或克隆标记','来源'],x.refs.map(([t,a,n,m,d])=>tr([esc(t),a.startsWith('EUK')?esc(a):href('https://www.ncbi.nlm.nih.gov/nuccore/'+encodeURIComponent(a),a),esc(n||'—'),esc(m||'—'),esc(d)])));
  if(x.d||x.rel)body+='<p>此前比对的培养参考差异　'+esc(x.d||'未记录')+'　'+esc(x.rel)+'　'+esc(x.ac)+'</p>';
  body+='<p class="muted">环境克隆或分类索引本身不证明已培养。相差 1–2 个碱基仍单独计型。</p><h3>V4 窗口 · '+x.seq.length+' bp</h3><code>'+esc(x.seq)+'</code><p><button id="fasta" class="alt">下载本型 FASTA</button></p><details><summary>查看原分类字段</summary><p>'+esc(x.tax[4])+'</p></details>';
- modal(x.id+'　'+x.tax[1],body);mountWorld(x);if(jump&&x.ps.length){$('refs8').scrollIntoView({block:'start'});$('refs8').focus({preventScroll:true})}$('fasta').onclick=()=>download(x.id+'.fasta','>'+x.id+'\n'+x.seq+'\n','text/plain')
+ modal(x.id+'　'+x.tax[1],body);mountWorld(x);if(jump&&displayRefs(x).length){$('refs8').scrollIntoView({block:'start'});$('refs8').focus({preventScroll:true})}$('fasta').onclick=()=>download(x.id+'.fasta','>'+x.id+'\n'+x.seq+'\n','text/plain')
 }
 function download(fn,s,t='text/csv;charset=utf-8'){
  const a=document.createElement('a'),url=URL.createObjectURL(new Blob([s],{type:t}));a.href=url;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),20000)
@@ -506,6 +677,7 @@ function notes(){
 }
 function setExtra12(open){$('extra').hidden=!open;$('more').textContent=open?'收起条件':'更多条件';$('more').setAttribute('aria-expanded',String(open))}
 function reset(scope='cn',stayOpen=false){
+ visualMode='all';
  gMode='';
  coastMode='';$('hash11').value='ABC';$('only10').checked=false;$('inc10').checked=true;recalc10();
  document.querySelectorAll('main select').forEach(s=>s.selectedIndex=0);$('scope').value=scope;$('find').value='';setExtra12(stayOpen);filter()
@@ -689,7 +861,7 @@ async function load(){
   const r=await tableBytes(k,true)
   return k==='gl3'?new Uint8Array(await r.arrayBuffer()):r.json()
  }))
- db=records;arr=db.arr;geo=db.geo;byid=new Map(arr.map(x=>[x.id,x]));await load12(globals)
+ db=records;Object.assign(db.pics,suppImages);arr=db.arr;geo=db.geo;byid=new Map(arr.map(x=>[x.id,x]));await load12(globals)
  $('loadText').textContent=ui('正在整理候选记录','Preparing records')
  await new Promise(resolve=>setTimeout(resolve,0))
  for(const x of arr){
@@ -704,12 +876,12 @@ async function load(){
  $('stats').innerHTML=(en?['China','Continents','Both']:['中国重复检出','跨洲重复检出','两项兼有']).map((l,i)=>'<div><b>'+fmt(db.metrics[i+1])+'</b>'+l+'</div>').join('');
  sel('group',arr.map(x=>x.ranks[0]),'全部大类');sel('region',arr.flatMap(x=>x.provinces),'不限省份或海区');sel('ct',arr.flatMap(x=>keys(x.w)),'不限大洲');sel('tax',arr.map(x=>x.tax[0]),'全部类群');sel('ref',arr.map(x=>x.ev),'全部参考');
  for(let x of arr)x.reg10=x.r;$('only10').onchange=filter;$('inc10').onchange=()=>{recalc10();filter()};recalc10();
- initOptions();document.querySelectorAll('main select').forEach(s=>s.onchange=filter);$('scope').onchange=()=>reset(val('scope'));setupPicture();$('find').oninput=filter;$('more').onclick=()=>{setExtra12($('extra').hidden);filter()};
+ initOptions();document.querySelectorAll('main select').forEach(s=>s.onchange=filter);$('scope').onchange=()=>reset(val('scope'));setupPicture();startPhotos();$('find').oninput=filter;$('more').onclick=()=>{setExtra12($('extra').hidden);filter()};
  $('reset').onclick=$('again').onclick=()=>reset('world');$('view').onclick=()=>{table=!table;render()};$('notes').onclick=notes;$('export').onclick=()=>output(false);$('proof').onclick=()=>output(true);
  $('close').onclick=()=>$('modal').close();$('inner').onclick=e=>{if(e.target.dataset.g){$('modal').close();reset();$('region').value=e.target.dataset.g;filter()}};
 
  $('grid').onkeydown=e=>{if(e.target.matches('article')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.target.click()}};
- for(const el of [$('grid'),$('rows')])el.onclick=e=>{let row=e.target.closest('[data-id]');if(row)detail(byid.get(row.dataset.id),!!e.target.closest('[data-q8]'))};
+ for(const el of [$('grid'),$('rows')])el.onclick=e=>{let row=e.target.closest('[data-id]');if(row&&!e.target.closest('[data-photo8]'))detail(byid.get(row.dataset.id),!!e.target.closest('[data-q8]'))};
  for(const el of [$('top'),$('bottom')]){
   el.onclick=e=>{if(e.target.dataset.p)go(page+(e.target.dataset.p==='next'?1:-1))};
   el.onkeydown=e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT')go(parseInt(e.target.value)||1)}
@@ -754,6 +926,7 @@ function translateControls(){
 }
 if(en){
  document.documentElement.lang='en'
+ document.querySelector('header .edition12 small').textContent='18S V4 / COMPACT 12 · REFERENCE IMAGES'
  document.querySelector('header h1').textContent='Microalgal candidate catalogue'
  document.querySelector('header .edition12 p').textContent='7,297 primary candidates · Source records in Chinese'
  $('loadText').textContent='Loading candidates'
@@ -765,7 +938,7 @@ $('localFile').onchange=personalImages
 $('clearLocal').onclick=clearLocal
 
 load().catch(()=>{
- $('loading').textContent=ui('候选库未能完整载入。请检查网络或使用新版浏览器。','The catalogue could not load. Check your connection or try a current browser.')
+ $('loading').textContent=ui('未能完整载入候选库。请检查网络并使用新版浏览器。','Unable to load the catalogue. Check your connection and try again.')
  const btn=document.createElement('button')
  btn.textContent=ui('重新加载','Retry')
  btn.onclick=()=>location.reload()

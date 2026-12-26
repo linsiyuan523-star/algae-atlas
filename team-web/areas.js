@@ -19,7 +19,7 @@ bloom:[research.bloom.question,['水色可以提示调查位置。确定优势�
 }
 function areaDetail(k){
  const r=research[k],p=r.points,w=whyStudy[k],xs=paths[k]
- return band(k,t(r.intro),k,`<button class="photoLabel" data-photo="${k}">${t(media[k][0])}${icon('expand')}</button>`,[k==='feeds'?'resources':'overview'],r.name[1])+(k==='feeds'?resourceTabs():'')+`<div class="wrap chapter"><div class="areaGrid"><div><div class="studyNote">${tagLine(c('研究切入点','A closer look'))}<h2>${t(w[0])}</h2><p>${t(w[1])}</p></div>${credit(k)}</div><div class="questionRows">${[0,2,4].map((x,i)=>textbook(two(i+1),t(p[x]),t(p[x+1]))).join('')}</div></div></div>`+bottomLinks([[xs[0],t(relatedStudy[k])],[xs[1],k==='micro'?c('探索环境序列','Explore detection patterns'):t(navlearn)],[xs[2],c('相关研究','Related research')]])
+ return band(k,t(r.intro),k,`<button class="photoLabel" data-photo="${k}">${t(media[k][0])}${icon('expand')}</button>`,[k==='feeds'?'resources':'overview'],r.name[1])+(k==='feeds'?resourceTabs()+copepodEntry():'')+`<div class="wrap chapter"><div class="areaGrid"><div><div class="studyNote">${tagLine(c('研究切入点','A closer look'))}<h2>${t(w[0])}</h2><p>${t(w[1])}</p></div>${credit(k)}</div><div class="questionRows">${[0,2,4].map((x,i)=>textbook(two(i+1),t(p[x]),t(p[x+1]))).join('')}</div></div></div>`+bottomLinks([[xs[0],t(relatedStudy[k])],[xs[1],k==='micro'?c('探索环境序列','Explore detection patterns'):t(navlearn)],[xs[2],c('相关研究','Related research')]])
 }
 const contactThemes=[
 [['藻种交流','Algal strains'],['关注哪些藻类或藻株？想比较生长、营养组成还是资源利用价值？','Which algae or strains are of interest? Are you comparing growth, composition or potential uses?'],['已有的种名、来源记录及拟比较的性状','Names, origin records and traits to compare'],'micro'],
@@ -37,7 +37,7 @@ function utilities(k){
  return `<div class="wrap util">${slimhead('')}<h1>${nameOf(k)}</h1>${k==='credits'?`<div class="creditBody">${panel('credits')[1]}</div>`:`<p>${c('本站的资源检索、习题作答、学习进度与语言切换均在当前浏览器中完成。浏览器允许时，答题记录和模拟完成标记仅保存在本机，可在易错题库下方清除。刷新后，筛选条件和未完成的模拟步骤会清空。学习模块无需注册。','Searches, quiz answers, progress and language settings are handled within this browser. If storage is available, answers and completed tasks are stored locally. You can clear them in Practice. Reloading resets filters and unfinished simulations. No account is needed for the lessons.')}</p><p>${c('来源与延伸阅读中包含站外链接。访问外部网站时，适用相应网站的隐私说明。','External references and further reading are subject to their respective privacy policies.')}</p>`}</div>`+(k==='credits'?'':bottomLinks([['overview',c('两大方向与研究专题','Areas and topics')],['resources',c('浏览藻种、生物饵料和候选微藻','Browse strains, live feeds and candidate microalgae')],['collab',c('准备交流材料','Prepare an enquiry')]]))
 }
 const routes={learning:learningPage,training:trainingPage,practice:practicePage,team:teamPage,overview:overviewPage,collab:collabPage}
-const sectionKey=k=>resKeys.includes(k)||catalog[k]?'resources':k==='simulations'||lesson[k]||k==='training'||k==='practice'?'learning':k==='overview'||k==='micro'||k==='macro'||k==='bloom'?'research':k
+const sectionKey=k=>k==='copepods'||resKeys.includes(k)||catalog[k]?'resources':k==='simulations'||lesson[k]||k==='training'||k==='practice'?'learning':k==='overview'||k==='micro'||k==='macro'||k==='bloom'?'research':k
 function render(){
  const markup=homeHTML(page!=="home")
  if(page==='home')return markup

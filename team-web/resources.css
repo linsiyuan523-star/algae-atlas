@@ -179,3 +179,11 @@ html[lang=en] .nav{gap:clamp(19px,2.3vw,36px)}
 .candidateSwitch:hover,.candidateSwitch[aria-expanded=true]{background:#125c4b;color:white}
 .candidateFrame{display:block;border:0;width:100%;height:calc(100vh - var(--head) - 54px);height:calc(100dvh - var(--head) - 54px);min-height:490px;background:#f2f6f2}
 .candidateSite [hidden]{display:none!important}
+
+.feedCatalogue{padding-top:26px}
+.feedGate{display:flex;justify-content:space-between;gap:16px 42px;align-items:center;background:#edf5ee;padding:24px 32px;border-radius:14px;border:1px solid #d9e8dc}
+.feedGate h2{font-size:clamp(22px,2vw,30px);color:#123f34;font-weight:600;line-height:1.3;margin:0}
+.feedGate p{font-size:16px;line-height:1.65;margin:7px 0 0;color:#3d6458}
+.feedGate .btn,.candidateNav a{text-decoration:none;white-space:nowrap;flex-shrink:0}
+.candidateNav a svg{width:16px;height:16px}
+.feedCatalogue + .chapter{padding-top:clamp(28px,3vw,52px)}
