@@ -11,6 +11,9 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Fixed
 
+- Carry the latest published records and media into a fresh production website build without changing the active or previous release.
+- Update Next.js, React, schema and editor dependencies to address the production audit. Run Ubuntu publishing checks against the same 24.04 environment as the server.
+
 - Allowed team-news drafts to use a localized Chinese byline and publish without a source URL, verified-source approval, or disclosure approval.
 - Kept workbench fields focused and editable while background autosave is in progress.
 - Removed author-directory, source-verification, disclosure, and approval gates from direct publishing across all content types while retaining structural and media-safety validation.
