@@ -18,7 +18,7 @@ for (const [key,src] of Object.entries(feedPaths)) {
 }
 const files = fs.readdirSync(assets).filter(f => f.endsWith('.webp')).sort()
 const imageVars = files.map(f => `--img-${f.slice(0,-5)}:url("/team-assets/${f}");`).join('\n')
-const styles = ['ui', 'inner', 'lab', 'resources', 'sim', 'update', 'training']
+const styles = ['ui', 'inner', 'lab', 'resources', 'sim', 'update', 'training', 'editions']
 const css = ':root{\n' + imageVars + '\n}\n' + styles.map(f => read(f+'.css')).join('\n')
 const combine = prefix => JSON.stringify(Object.assign({},
   ...['basic','optics','field'].map(k => JSON.parse(read(prefix+k+'.json')))))
@@ -33,7 +33,7 @@ const source = [
   read('instruments.js'), read('additions.js'),
   'const moreQ='+combine('q')+',moreRefs='+combine('r')+';',
   'const summaryDB='+read('aggregate.json')+';',
-  ...['record','pages','study','walk','run','trainer','areas','ocean','sim','resources','explore','bench','toolbox'].map(k => read(k+'.js'))
+  ...['record','pages','study','walk','run','trainer','areas','ocean','sim','resources','explore','bench','toolbox','editions'].map(k => read(k+'.js'))
 ].join('\n')
 const js = source + '\n' + read('events.js')
 new vm.Script(js)

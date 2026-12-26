@@ -1,0 +1,303 @@
+"""Exercise the real desktop POST API after build:next. No live paths or credentials."""
+from concurrent.futures import ThreadPoolExecutor
+from hashlib import sha256
+from http.client import HTTPConnection
+import json
+from pathlib import Path
+import struct
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+import unittest
+from urllib.parse import quote, urlsplit
+import zlib
+
+import publish as p
+
+TOOLBOX = Path(__file__).resolve().parent
+SITE = TOOLBOX.parents[1]
+PAGE = "zh/feeds"
+EMPTY = {"edits": [], "note": None}
+
+
+def upload_png():
+    def chunk(name, data):
+        return struct.pack(">I", len(data)) + name + data + struct.pack(">I", zlib.crc32(name + data))
+
+    return (b"\x89PNG\r\n\x1a\n" +
+            chunk(b"IHDR", struct.pack(">IIBBBBB", 2, 1, 8, 2, 0, 0, 0)) +
+            chunk(b"tEXt", b"Comment\0private-image-marker") +
+            chunk(b"IDAT", zlib.compress(b"\0\x18\x78\x66\xe0\xf0\xfa")) + chunk(b"IEND", b""))
+
+
+class ManagementAPI(unittest.TestCase):
+    def setUp(self):
+        temp = TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.base = Path(temp.name).resolve()
+        self.root = self.base / "toolbox"
+        self.root.mkdir()
+        self.logs = self.base / "nginx"
+        self.logs.mkdir()
+        self.live = self.root / "pages/live.json"
+
+    def start(self, team=False):
+        args = [sys.executable, "-B", "-u", str(TOOLBOX / "desk.py"),
+                "--root", str(self.root), "--port", "0", "--preview-port", "0",
+                "--log-dir", str(self.logs)]
+        if team:
+            args.append("--team")
+        proc = subprocess.Popen(args, cwd=self.base, stdout=subprocess.PIPE,
+                                text=True, encoding="utf-8")
+        self.addCleanup(self.stop, proc)
+        proc.stdout.readline()
+        addr = urlsplit(proc.stdout.readline().strip())
+        self.assertEqual(addr.hostname, "127.0.0.1")
+        self.port = addr.port
+        self.origin = f"http://127.0.0.1:{self.port}"
+        self.owner = addr.fragment
+        self.assertTrue(self.port and self.owner)
+        return proc
+
+    @staticmethod
+    def stop(proc):
+        if proc.poll() is None:
+            proc.terminate()
+            proc.wait(timeout=8)
+        proc.stdout.close()
+
+    def post(self, action, data=None, token=None, status=200, headers=None):
+        head = {"Origin": self.origin, "Content-Type": "application/json"}
+        if token != "":
+            head["X-Tool-Key"] = self.owner if token is None else token
+        head.update(headers or {})
+        body = data if isinstance(data, bytes) else p.encode(data if data is not None else {})
+        client = HTTPConnection("127.0.0.1", self.port, timeout=40)
+        try:
+            client.request("POST", "/api/" + action, body, head)
+            response = client.getresponse()
+            raw = response.read()
+            self.assertEqual(response.getheader("Cache-Control"), "no-store")
+            self.assertEqual(response.getheader("X-Content-Type-Options"), "nosniff")
+            if status is None:
+                return response.status
+            self.assertEqual(response.status, status, action)
+            if response.getheader("Content-Type") == "image/webp":
+                return raw
+            result = json.loads(raw)
+            if status != 200:
+                self.assertIn("error", result)
+            return result
+        finally:
+            client.close()
+
+    def member(self, name):
+        return next(row for row in self.post("members")["items"] if row["name"] == name)
+
+    def change(self, name, action, status=200, **values):
+        row = self.member(name)
+        data = dict(id=row["id"], revision=row["revision"], action=action, **values)
+        return self.post("member", data, status=status)
+
+    def grant(self, role, name=None):
+        name = name or role
+        self.post("member", dict(action="create", role=role, name=name))
+        self.change(name, "change", role=role, active=True)
+        address = self.change(name, "issue")["link"]
+        self.assertTrue(address.startswith(self.origin + "/#"))
+        token = urlsplit(address).fragment
+        self.assertEqual(self.post("me", token=token)["person"]["role"], role)
+        return token
+
+    def step(self, row, action, token=None, status=200, **values):
+        return self.post(action, dict(key=row["key"], revision=row["revision"], **values), token, status)
+
+    @staticmethod
+    def content(row, text):
+        field = row["fields"][0]
+        return {"edits": [dict(tag=field["tag"], before=field["before"], after=text)], "note": None}
+
+    def test_personal_mode_and_request_boundary(self):
+        self.start()
+        self.assertFalse(self.post("me")["team"])
+        self.post("me", token="", status=403)
+        self.post("me", token="not-a-session", status=403)
+        self.post("page", {"key": PAGE}, status=403, headers={"Origin": "https://example.invalid"})
+        self.post("me", status=403, headers={"Host": "untrusted.invalid"})
+        self.post("me", status=400, headers={"Content-Type": "text/plain"})
+        self.post("me", b'{"id":1,"id":2}', status=400)
+        self.post("page", {"key": "zh/../private"}, status=400)
+        self.post("member", dict(action="create", role="owner", name="x"), status=400)
+        self.post("member", dict(action="create", role="editor", name="a"))
+        self.change("a", "change", role="editor", active=True, status=400)
+        self.change("a", "issue", status=400)
+        self.assertFalse(self.member("a")["active"])
+        self.assertFalse(self.live.exists())
+
+    def test_member_capabilities_reissue_revoke_and_restart(self):
+        proc = self.start(team=True)
+        self.assertTrue(self.post("me")["team"])
+        for role in ("viewer", "editor", "reviewer"):
+            token = self.grant(role)
+            for endpoint in ("member", "members", "overview", "activity", "traffic", "status",
+                             "stage", "activate", "disable", "rollback", "publish", "discard"):
+                self.post(endpoint, {"role": "owner"}, token, 403)
+        old = self.member("editor")
+        key = self.change("editor", "issue")["link"].partition("#")[2]
+        self.post("member", dict(action="revoke", id=old["id"], revision=old["revision"]), status=400)
+        replacement = self.change("editor", "issue")["link"].partition("#")[2]
+        self.post("me", token=key, status=403)
+        self.post("me", token=replacement)
+        self.change("editor", "change", role="viewer", active=True)
+        self.post("me", token=replacement, status=403)
+        self.change("reviewer", "revoke")
+        self.post("me", token=token, status=403)
+        self.change("reviewer", "issue", status=400)
+        current = self.change("viewer", "issue")["link"].partition("#")[2]
+        for path in (self.root / ".desk").rglob("*"):
+            if path.is_file():
+                self.assertFalse(any(secret.encode() in path.read_bytes()
+                                     for secret in (self.owner, current, key, replacement)))
+        old_owner = self.owner
+        self.stop(proc)
+        self.start(team=True)
+        self.post("me", token=current, status=403)
+        self.post("me", token=old_owner, status=403)
+        self.assertTrue(self.member("viewer")["active"])
+
+    def test_review_privacy_and_publication(self):
+        self.start(team=True)
+        editor = self.grant("editor")
+        reviewer = self.grant("reviewer")
+        viewer = self.grant("viewer")
+        page = self.post("page", {"key": PAGE}, viewer)
+        self.assertEqual(page["path"], "/zh/live-feeds")
+        content = self.content(page, "私有草稿 · 审核后展示")
+        self.step(page, "save", viewer, 403, content=content)
+        self.step(page, "save", reviewer, 403, content=content)
+        draft = self.step(page, "save", editor, content=content)
+        self.step(draft, "publish", status=400, confirmed=True)
+        pending = self.step(draft, "submit", editor)
+        self.step(pending, "approve", editor, 403)
+        self.step(pending, "save", editor, 400, content=content)
+        self.step(pending, "publish", status=400, confirmed=True)
+        self.step(pending, "return", reviewer, 400, comment="")
+        returned = self.step(pending, "return", reviewer, comment="请复核图片来源")
+        self.assertEqual(returned["status"], "draft")
+        hidden = self.post("page", {"key": PAGE}, viewer)
+        self.assertEqual(hidden["draft"], EMPTY)
+        self.assertFalse(hidden["comment"] or hidden["author"] or hidden["history"])
+        self.assertFalse(self.live.exists())
+        self.assertEqual(self.post("page", {"key": PAGE}, reviewer)["draft"], content)
+        pending = self.step(returned, "submit", editor)
+        # Switching roles must not let an author act as their own reviewer.
+        self.change("editor", "change", role="reviewer", active=True)
+        promoted = self.change("editor", "issue")["link"].partition("#")[2]
+        self.step(pending, "approve", promoted, 400)
+        approved = self.step(pending, "approve", reviewer)
+        self.assertEqual(approved["status"], "approved")
+        self.step(approved, "publish", reviewer, 403, confirmed=True)
+        self.step(approved, "publish", status=400)
+        self.assertFalse(self.live.exists())
+        public = self.step(approved, "publish", confirmed=True)
+        self.assertEqual(public["version"], 1)
+        self.assertEqual(json.loads(self.live.read_bytes()), {"schema": 1, "pages": {PAGE: content}})
+        self.assertEqual(self.post("page", {"key": PAGE}, viewer)["draft"], content)
+        self.assertEqual(self.post("page", {"key": "en/feeds"})["live"], EMPTY)
+        self.assertNotIn("私有草稿", json.dumps(self.post("activity"), ensure_ascii=False))
+
+    def test_concurrency_history_and_baseline(self):
+        self.start()
+        row = self.post("page", {"key": PAGE})
+        self.step(row, "save", status=400, content={
+            "edits": [dict(tag="p", before="unknown field", after="new")], "note": None})
+        self.step(row, "save", status=400, content={"edits": [], "note": None, "html": "bad"})
+
+        def write(text):
+            return self.step(row, "save", status=None, content=self.content(row, text))
+
+        with ThreadPoolExecutor(2) as executor:
+            self.assertEqual(sorted(executor.map(write, ("版本甲", "版本乙"))), [200, 400])
+        draft = self.post("page", {"key": PAGE})
+        self.assertEqual(draft["revision"], row["revision"] + 1)
+        first = self.step(draft, "publish", confirmed=True)
+        original = self.live.read_bytes()
+        reset = self.step(first, "restore", version=0)
+        self.assertEqual(self.live.read_bytes(), original)
+        self.assertEqual(reset["draft"], EMPTY)
+        self.step(reset, "restore", version=99, status=400)
+        second = self.step(reset, "publish", confirmed=True)
+        self.assertEqual(json.loads(self.live.read_bytes())["pages"], {})
+        restored = self.step(second, "restore", version=1)
+        self.assertEqual(restored["draft"], first["live"])
+        self.assertEqual(json.loads(self.live.read_bytes())["pages"], {})
+        third = self.step(restored, "publish", confirmed=True)
+        self.assertEqual(self.live.read_bytes(), original)
+        self.assertEqual([v["version"] for v in third["history"]], [3, 2, 1])
+        trial = self.step(third, "save", content=self.content(third, "不应发布"))
+        discarded = self.step(trial, "discard")
+        self.assertEqual(discarded["draft"], first["live"])
+        self.assertEqual(self.live.read_bytes(), original)
+
+    def test_private_media_public_copy_and_archive(self):
+        self.start(team=True)
+        viewer, editor = self.grant("viewer"), self.grant("editor")
+        headers = {"X-File-Name": quote("样图.png"), "Content-Type": "application/octet-stream"}
+        self.post("media", token=viewer, status=403)
+        self.post("media-upload", upload_png(), viewer, 403, headers)
+        item = self.post("media-upload", upload_png(), editor, headers=headers)
+        self.assertFalse(item["approved"])
+        self.assertEqual(item["name"], "样图.png")
+        key = item["id"]
+        self.post("media-file", dict(id=key), viewer, 403)
+        self.assertEqual(self.post("media-file", dict(id=key, thumb=True), editor)[8:12], b"WEBP")
+        page = self.post("page", {"key": PAGE})
+        content = dict(edits=[], note=dict(title="图片", body="正文", image=key, alt="样图"))
+        self.step(page, "save", editor, 400, content=content)
+        item = self.post("media-update", dict(id=key, revision=item["revision"], approved=True, credit="团队供图"))
+        draft = self.step(page, "save", content=content)
+        item = self.post("media-update", dict(id=key, revision=item["revision"], approved=True, credit="署名已调整"))
+        self.step(draft, "publish", status=400, confirmed=True)
+        draft = self.step(draft, "save", content=content)
+        self.assertFalse(self.live.exists())
+        self.assertFalse((self.root / "pages/images").exists())
+        current = self.step(draft, "publish", confirmed=True)
+        note = json.loads(self.live.read_bytes())["pages"][PAGE]["note"]
+        self.assertEqual(note["credit"], "署名已调整")
+        data = (self.root / "pages/images" / note["image"]).read_bytes()
+        self.assertEqual(sha256(data).hexdigest(), note["image"])
+        self.assertEqual(data[8:12], b"WEBP")
+        self.assertNotIn(b"private-image-marker", data)
+        self.assertNotEqual(key, note["image"])
+        params = dict(id=key, revision=item["revision"])
+        for action in (dict(archived=True), dict(approved=False), dict(credit="另一来源")):
+            self.post("media-update", {**params, **action}, status=400)
+        reset = self.step(current, "restore", version=0)
+        removed = self.step(reset, "publish", confirmed=True)
+        archived = self.post("media-update", {**params, "archived": True})
+        self.assertTrue(archived["archived"])
+        self.step(removed, "restore", version=1, status=400)
+        self.post("media-update", dict(id=key, revision=archived["revision"], archived=False))
+        restored = self.step(removed, "restore", version=1)
+        self.assertEqual(restored["draft"]["note"]["image"], key)
+        self.assertEqual(json.loads(self.live.read_bytes())["pages"], {})
+
+    def test_aggregate_logs_and_overview(self):
+        self.start()
+        (self.logs / "access.log").write_text(
+            '192.0.2.7 - - [01/Jan/2024:10:01:00 +0800] "GET /zh?x=private HTTP/1.1" 200 43 '
+            '"https://bing.com/?q=example" "Mozilla/5.0 Firefox/120.0"\n', encoding="ascii")
+        result = self.post("traffic", dict(days=1, end="2024-01-01"))
+        self.assertEqual((result["views"], result["ips"]), (1, 1))
+        for value in ("192.0.2.7", "private", "example", "Firefox/120.0"):
+            self.assertNotIn(value, json.dumps(result))
+        self.post("traffic", {"path": "/unknown"}, status=400)
+        overview = self.post("overview")
+        self.assertEqual(len(overview["pages"]), 2 * len(json.loads((SITE / "team-web/routes.json").read_bytes())))
+        self.assertEqual({x["key"] for x in overview["catalogues"]},
+                         {"uncultured", "copepods", "rotifers", "cladocerans"})
+        self.assertTrue(all(x["count"] > 0 for x in overview["catalogues"]))
+
+
+if __name__ == "__main__":
+    unittest.main()

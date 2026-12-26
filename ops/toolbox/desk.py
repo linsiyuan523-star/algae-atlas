@@ -8,7 +8,11 @@ import tempfile
 import threading
 import webbrowser
 
+from urllib.parse import unquote
 import publish as p
+import management as m
+import media
+import traffic
 
 HOST = "127.0.0.1"
 MIME = {".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8",
@@ -62,36 +66,107 @@ class Desk(Local):
         if not self.local_host() or self.path != "/":
             return self.reply(404)
         nonce = secrets.token_urlsafe(24)
-        page = Path(__file__).with_name("desk.html").read_text(encoding="utf-8")
+        folder = Path(__file__).resolve().parent
+        page = (folder / "desk.html").read_text(encoding="utf-8")
+        for name in ("desk.css","media.css","media.js","traffic.js","desk.js"):
+            page = page.replace("__"+name+"__", (folder / name).read_text(encoding="utf-8"))
         self.reply(200, page.replace("__NONCE__", nonce).encode(), MIME[".html"],
-                   CSP + f"script-src 'nonce-{nonce}'; connect-src 'self'")
+                   CSP + f"script-src 'nonce-{nonce}'; connect-src 'self'; img-src 'self' blob:")
+
+    def denied(self):
+        self.close_connection = True
+        self.reply(403, p.encode({"error":"会话已结束或权限不足，请使用本次启动时的完整地址。"}))
 
     def do_POST(self):
         if (not self.local_host() or self.headers.get_all("Origin") != [f"http://{HOST}:{self.server.server_port}"]
-                or self.headers.get_all("X-Tool-Key") != [self.server.token]):
-            return self.reply(403, p.encode({"error": "请使用本次启动时生成的完整地址登录。"}))
-        upload = self.path == "/api/stage"
-        content_type = "application/zip" if upload else "application/json"
+                or len(self.headers.get_all("X-Tool-Key", [])) != 1 or not self.path.startswith("/api/")):
+            return self.denied()
+        name = self.path[5:]
+        key = self.headers["X-Tool-Key"]
+        root = self.server.root
         try:
+            with m.LOCK:
+                who = m.identify(self.server, key)
+                if not who or (who["role"] != "owner" and name!="me" and name not in m.PERMISSIONS[who["role"]]):
+                    return self.denied()
+            content_type, limit = {"stage": ("application/zip",p.MAX_ARCHIVE),
+                                   "media-upload": ("application/octet-stream",media.MAX_UPLOAD)}.get(name,("application/json",256*1024))
             p.require(self.headers.get_all("Content-Type") == [content_type] and
                       len(self.headers.get_all("Content-Length", [])) == 1 and not self.headers.get("Transfer-Encoding"),
                       "请求格式不符合要求")
             size = int(self.headers["Content-Length"])
-            p.require(0 < size <= (p.MAX_ARCHIVE if upload else 2048), "文件为空或超出大小限制")
+            p.require(0 < size <= limit, "文件为空或超出大小限制")
             raw = self.rfile.read(size)
             p.require(len(raw) == size, "传输中断")
-            if upload:
-                with tempfile.TemporaryDirectory() as directory:
-                    archive = Path(directory).resolve() / "upload.zip"
-                    archive.write_bytes(raw)
-                    data = p.stage(self.server.root, archive)
-            else:
-                params = p.decode(raw)
-                p.require(isinstance(params, dict), "参数错误")
-                data = self.action(self.server.root, params)
+            params = p.decode(raw) if content_type=="application/json" else {}
+            p.require(isinstance(params, dict), "参数错误")
+            if name=="traffic":
+                # Only the SSH operator is allowed to read aggregate traffic reports.
+                return self.reply(200, p.encode(traffic.report(self.server.logs,params)))
+            if name=="media-file":
+                data, mime = media.read(m.private(root),params.get("id"),params.get("thumb") is True)
+                with m.LOCK:
+                    if who != m.identify(self.server,key):
+                        return self.denied()
+                return self.reply(200,data,mime)
+            with m.LOCK:
+                if who != m.identify(self.server,key):
+                    return self.denied()
+                with p.locked(m.private(root)):
+                    m.reconcile(root)
+                    data = self.dispatch(root,who,name,params,raw)
             self.reply(200, p.encode(data))
-        except (ValueError, OSError) as exc:
-            self.reply(400, p.encode({"error": str(exc)}))
+        except (ValueError,KeyError,TypeError,OverflowError,IndexError) as exc:
+            self.reply(400,p.encode({"error":str(exc) if isinstance(exc,ValueError) else "请核对输入和记录版本"}))
+        except (OSError,RuntimeError):
+            self.reply(500,p.encode({"error":"无法读写服务器文件，请检查存储或权限"}))
+
+    def dispatch(self, root, who, name, params, raw):
+        if name=="me":
+            return dict(person=who,team=getattr(self.server,"team",False))
+        if name=="members":
+            return dict(items=list(m.accounts(root).values()))
+        if name=="member":
+            return m.member(self.server,params)
+        if name=="overview":
+            return m.overview(root)
+        if name=="activity":
+            return dict(items=m.activity(root,300))
+        if name=="pages":
+            return dict(items=m.pages(root))
+        if name=="page":
+            item = m.detail(root,params.get("key"))
+            if who["role"]=="viewer":
+                item.update(draft=item["live"],comment="",author="",history=[])
+            return item
+        if name in ("save","restore","discard","submit","return","approve","publish"):
+            return m.edit(root,who,name,params)
+        if name=="media":
+            return dict(items=media.catalog(m.private(root)))
+        if name in ("media-upload","media-update"):
+            if name=="media-upload":
+                data = media.upload(m.private(root),raw,unquote(self.headers.get("X-File-Name",""),errors="strict"))
+            else:
+                key = params.get("id")
+                if params.get("archived") or not params.get("approved",True) or "credit" in params or "title" in params:
+                    for item in m.pages(root):
+                        live = m.state(root,item["key"])["live"].get("note")
+                        if live and live.get("image")==key:
+                            raise ValueError("官网正在使用此图，请先从相应页面移除并发布。页面为 "+item["path"])
+                data = media.update(m.private(root),params)
+            m.log(root,who,"导入图片" if name=="media-upload" else "更新图片",data["name"])
+            return data
+        if name=="stage":
+            with tempfile.TemporaryDirectory() as directory:
+                archive = Path(directory).resolve() / "upload.zip"
+                archive.write_bytes(raw)
+                data = p.stage(root,archive)
+                m.log(root,who,"暂存工具",data["manifest"]["slug"]+" "+data["manifest"]["version"])
+                return data
+        data = self.action(root,params)
+        if name in ("activate","rollback","disable"):
+            m.log(root,who,{"activate":"发布工具","rollback":"回退工具","disable":"撤下工具"}[name],params["slug"])
+        return data
 
     def action(self, root, params):
         state = p.status(root)
@@ -125,11 +200,14 @@ def main():
     parser.add_argument("--port", type=int, default=9317)
     parser.add_argument("--preview-port", type=int, default=9318)
     parser.add_argument("--open", action="store_true")
+    parser.add_argument("--team", action="store_true",help="显式启用对当前会话签发临时成员访问的功能")
+    parser.add_argument("--log-dir",type=Path, default=Path("/var/log/nginx"))
     args = parser.parse_args()
     root = p.plain(args.root)
     p.status(root)
     with ThreadingHTTPServer((HOST, args.port), Desk) as desk, ThreadingHTTPServer((HOST, args.preview_port), Preview) as preview:
         desk.root = preview.root = root
+        desk.team, desk.grants, desk.logs = args.team, {}, p.plain(args.log_dir)
         desk.token = secrets.token_urlsafe(32)
         preview.token = secrets.token_urlsafe(32)
         desk.preview = f"http://{HOST}:{preview.server_port}/{preview.token}"

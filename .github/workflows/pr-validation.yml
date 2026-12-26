@@ -41,7 +41,7 @@ jobs:
 
       - name: Verify independent tool publishing and HTTP isolation
         run: |
-          python3 -B ops/toolbox/test_publish.py
+          python3 -B -m unittest discover -s ops/toolbox -p "test_*.py"
           python3 -B ops/toolbox/test_http.py
 
       - name: Validate formal content

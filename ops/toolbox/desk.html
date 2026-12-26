@@ -2,56 +2,28 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<title>工具发布 · 广东海洋大学藻类团队</title>
-<style>
-*{box-sizing:border-box}
-:root{--ink:#153e35;--green:#096a52;--line:#dbe6df;--muted:#62766e}
-body{margin:0;background:#f3f7f4;color:var(--ink);font:15px/1.6 "Segoe UI","Microsoft YaHei",sans-serif}
-.wrap{width:92%;min-width:920px;max-width:1190px;margin:auto}
-header{background:#103f35;color:white;padding:20px 0}
-.row,header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px}
-header b{font-size:19px}header span{color:#c8e6d9;font-size:14px}
-h1,h2,p{margin:0}h1{font-size:29px}h2{font-size:21px}
-.heading{margin:32px 0 18px}
-p,small{color:var(--muted);overflow-wrap:anywhere}
-a,button{font:inherit;text-decoration:none;cursor:pointer;color:var(--green);border:1px solid #bfd3cb;background:white;border-radius:7px;padding:8px 16px;font-weight:600}
-button:hover,a:hover{background:#eef7f2}
-.primary{background:var(--green);color:white;border-color:var(--green)}
-.primary:hover{background:#045540}
-button:disabled{opacity:.5;cursor:wait}
-.danger{color:#954f34;border-color:#e3c9bd}
-main{display:grid;grid-template-columns:32% minmax(0,1fr);gap:18px;align-items:start}
-aside,article{border:1px solid var(--line);border-radius:12px;background:white}
-aside{padding:16px}article{padding:25px 28px}
-aside h2{font-size:16px;margin:3px 7px 12px}
-#versions{max-height:65vh;overflow:auto}
-#versions button{width:100%;text-align:left;padding:13px;display:block;border:1px solid transparent;margin:2px 0;overflow-wrap:anywhere;color:var(--ink)}
-#versions .selected{background:#edf8f1;border-color:#97cbb1}
-#versions small{display:block;font-weight:400;margin-top:4px}
-.badge{font-size:13px;background:#e5f5ec;color:var(--green);border-radius:5px;padding:3px 8px;white-space:nowrap}
-#name{overflow-wrap:anywhere;margin:10px 0 3px}
-#meta{margin:18px 0 12px;color:var(--muted)}
-#changes{max-height:38vh;overflow:auto}
-table{border-collapse:collapse;width:100%;font-size:14px}
-td,th{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
-th{position:sticky;top:0;background:#f1f6f3}td:first-child{max-width:290px}
-td:nth-child(2),th:nth-child(2){text-align:right;font-variant-numeric:tabular-nums}
-td:last-child,th:last-child{text-align:center;width:18%}
-.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
-#notice{margin:0 0 14px;color:var(--green);overflow-wrap:anywhere}#notice.error{color:#9b3a20}
-.empty{padding:24px 8px}
-footer{padding:25px 0;overflow-wrap:anywhere;font-size:13px;color:var(--muted)}
-[hidden]{display:none!important}
-</style>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>网站管理 · 广东海洋大学藻类团队</title>
+<style>__desk.css__
+__media.css__</style>
 </head>
 <body>
-<header><div class="wrap"><b>广东海洋大学藻类团队</b><span>工具发布管理　 /　电脑端</span></div></header>
-<div class="wrap">
-<div class="row heading"><div><h1>工具发布</h1><p>导入 ZIP 后先暂存。核对版本和预览效果，再决定是否发布。</p></div>
+<aside id="rail">
+<div class="identity"><svg viewBox="0 0 44 44" width="42" height="42" fill="none"><rect width="44" height="44" rx="14" fill="#d4f4d5"/><path d="M10 28C4 13 27 13 34 8c2 16-6 29-20 24l12-14Z" fill="#096553"/><path d="M9 35Q14 24 27 17" stroke="#153e34" stroke-width="2.2" stroke-linecap="round"/></svg><div>藻类团队<small>广东海洋大学</small></div></div>
+<nav aria-label="后台导航" id="menu"></nav>
+<div class="endcap"><a href="https://sycszy.icu/zh" target="_blank" rel="noreferrer">访问官网　↗</a><small>关闭启动窗口以结束会话</small></div>
+</aside>
+<div id="work">
+<header id="bar"><strong>网站管理</strong><span id="who"></span></header>
+<div id="canvas">
+<div class="line head"><h1 id="heading">正在连接</h1><div id="context"></div></div>
+<p id="alert" role="alert" hidden></p>
+<main id="workspace"></main>
+<template id="toolUI"><div class="tools"><div class="row heading"><div><p>导入 ZIP 后先暂存。核对版本和预览效果，再决定是否发布。</p></div>
 <div class="row"><button id="refresh">刷新</button><button class="primary" id="upload">导入发布包</button>
 <input hidden id="file" type="file" accept=".zip,application/zip"></div></div>
 <p id="notice" role="status" aria-live="polite"></p>
-<main>
+<div class="split">
 <aside><h2>工具与版本</h2><div id="versions"></div></aside>
 <article>
 <p class="empty" id="empty">请选择一个版本，查看它与当前版本之间的差异。</p>
@@ -64,116 +36,15 @@ footer{padding:25px 0;overflow-wrap:anywhere;font-size:13px;color:var(--muted)}
 <button class="primary" id="activate">发布此版本</button><button id="rollback"></button>
 <button class="danger" id="disable">撤下工具</button>
 </div></div></article>
-</main>
-<footer>当前存储目录　<span id="root"></span><br>面板只切换此目录的版本，只有读取该目录的网站会随之更新。仅导入已审核来源的工具包。</footer>
 </div>
+<footer>当前存储目录　<span id="root"></span><br>面板只切换此目录的版本，只有读取该目录的网站会随之更新。仅导入已审核来源的工具包。</footer>
+</div></template>
+<dialog id="popup"><div class="line"><h2 id="popupTitle"></h2><button id="closePopup">关闭</button></div><div id="modalBody"></div></dialog>
+</div></div>
 <script nonce="__NONCE__">
 'use strict';
-const byId=id=>document.getElementById(id);
-const key=location.hash.slice(1)||sessionStorage.getItem('deskKey');
-if(location.hash){history.replaceState(null,'','/');sessionStorage.setItem('deskKey',key)}
-const labels={feeds:'生物饵料',resources:'团队资源',learning:'实验学习'};
-const fmt=size=>size<1024?size+' B':(size/1024).toFixed(1)+' KB';
-let state, selected, serial=0;
-function notice(message='',error=false){
-  byId('notice').textContent=message;
-  byId('notice').className=error?'error':'';
-}
-async function api(name,data={}){
-  const upload=name==='stage';
-  const response=await fetch('/api/'+name,{method:'POST',headers:{'X-Tool-Key':key||'',
-    'Content-Type':upload?'application/zip':'application/json'},body:upload?data:JSON.stringify(data)});
-  const result=await response.json();
-  if(!response.ok)throw Error(result.error||'请求失败，请刷新重试');
-  return result;
-}
-async function busy(fn){
-  document.querySelectorAll('button').forEach(item=>item.disabled=true);
-  notice('处理中…');
-  try{await fn()}catch(error){notice(error.message,true)}
-  finally{document.querySelectorAll('button').forEach(item=>item.disabled=false)}
-}
-const active=slug=>state.tools.find(x=>x.slug===slug)?.version||null;
-const prior=slug=>state.history[slug]?.at(-1);
-const idOf=tool=>tool.slug+'@'+tool.version;
-async function load(prefer=selected){
-  state=await api('status');
-  byId('root').textContent=state.root;
-  const list=byId('versions');
-  list.replaceChildren();
-  const releases=state.releases.sort((a,b)=>a.slug.localeCompare(b.slug)||b.version.localeCompare(a.version,'en',{numeric:true}));
-  for(const tool of releases){
-    const btn=document.createElement('button');
-    const status=active(tool.slug)===tool.version?'当前版本':state.published[tool.slug]?.includes(tool.version)?'历史版本':'暂存';
-    btn.textContent=tool.title.zh;
-    const sub=document.createElement('small');
-    sub.textContent='v'+tool.version+'　·　'+status;
-    btn.append(sub);
-    btn.dataset.id=idOf(tool);
-    btn.onclick=()=>busy(async()=>{await select(tool);notice()});
-    list.append(btn);
-  }
-  if(!releases.length){
-    list.textContent='还没有工具，请先导入发布包。';
-    byId('empty').hidden=false;
-    byId('details').hidden=true;
-  }else await select(releases.find(t=>idOf(t)===prefer)||releases[0]);
-}
-async function select(tool){
-  const {slug,version,title,description,section}=tool;
-  selected=idOf(tool);
-  const seq=++serial;
-  for(const btn of byId('versions').children)btn.classList.toggle('selected',btn.dataset.id===selected);
-  byId('details').hidden=true;
-  byId('empty').hidden=true;
-  const changes=await api('detail',{slug,version});
-  if(seq!==serial)return;
-  const live=active(slug), prev=prior(slug);
-  byId('section').textContent=labels[section]+'　/　'+slug;
-  byId('current').textContent=live?'当前生效　v'+live:'暂未发布';
-  byId('name').textContent=title.zh+'　v'+version;
-  byId('description').textContent=description.zh;
-  byId('meta').textContent=title.en+' · '+description.en;
-  byId('rows').replaceChildren();
-  for(const file of changes){
-    const row=byId('rows').insertRow();
-    for(const value of [file.name,file.size?fmt(file.size):'—',file.change])row.insertCell().textContent=value;
-  }
-  byId('preview').href=state.preview+'/'+slug+'/'+version+'/';
-  byId('activate').hidden=version===live;
-  byId('rollback').hidden=!prev;
-  byId('rollback').textContent=(live?'回退至 ':'恢复至 ')+'v'+prev;
-  byId('disable').hidden=!live||live!==version;
-  for(const [cmd,target,question] of [
-    ['activate',version,'请先核实数据公开范围与程序来源。确认发布 v'+version+' 吗？'],
-    ['rollback',prev,'确认切换到 v'+prev+' 吗？'],
-    ['disable',live,'确认撤下此工具的当前入口吗？历史版本和已发布的静态资源会保留。']
-  ]){
-    byId(cmd).onclick=()=>{
-      if(confirm(title.zh+'（'+slug+'）\n'+question+'\n目标目录　'+state.root)){
-        busy(async()=>{
-          await api(cmd,{slug,version:target,active:live});
-          await load(idOf({slug,version:target}));
-          notice(cmd==='disable'?'已撤下工具入口。':'版本已切换，请检查对应网站。');
-        });
-      }
-    };
-  }
-  byId('details').hidden=false;
-}
-byId('upload').onclick=()=>byId('file').click();
-byId('file').onchange=()=>{
-  const file=byId('file').files[0];
-  byId('file').value='';
-  if(!file)return;
-  busy(async()=>{
-    const result=await api('stage',file);
-    await load(idOf(result.manifest));
-    notice('导入完成，未切换版本。新增 '+fmt(result.addedBytes)+'，复用 '+fmt(result.reusedBytes)+'。');
-  });
-};
-byId('refresh').onclick=()=>busy(async()=>{await load();notice()});
-byId('refresh').click();
+__traffic.js__
+__media.js__
+__desk.js__
 </script>
-</body>
-</html>
+</body></html>

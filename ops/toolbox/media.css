@@ -1,0 +1,42 @@
+.mediaLibrary{color:#163e36;font:14px/1.5 "Segoe UI","Microsoft YaHei",sans-serif}
+.mediaLibrary [hidden]{display:none!important}
+.mediaLibrary :is(button,input,select,textarea){font:inherit;color:inherit;border:1px solid #c8d9d3;border-radius:7px;padding:8px 11px;background:white;box-sizing:border-box}
+.mediaLibrary button{cursor:pointer;color:#11624f;font-weight:600;white-space:normal}
+.mediaLibrary button:not(:disabled):hover{background:#edf7f3;border-color:#75b3a3}
+.mediaLibrary :is(button,input,select,textarea):focus-visible{outline:2px solid #258970;outline-offset:2px}
+.mediaLibrary :disabled{opacity:.64;cursor:default}
+.mediaLibrary button.mlPrimary{background:#116951;border-color:#116951;color:#fff}
+.mediaLibrary button.mlPrimary:not(:disabled):hover{background:#09543f}
+.mediaLibrary :is(.mlBar,.mlPage,.mlActions){display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.mediaLibrary .mlBar input[type=search]{flex:1;min-width:155px}
+.mediaLibrary .mlBar select{width:auto}
+.mediaLibrary :is(.mlHelp,small){font-size:13px;color:#577369;overflow-wrap:anywhere}
+.mediaLibrary .mlHelp{margin:10px 0 0}
+.mediaLibrary .mlMessage{color:#057354;overflow-wrap:anywhere;margin:5px 0 10px;min-height:21px}
+.mediaLibrary .mlError{color:#a33e27}
+.mediaLibrary .mlLayout{display:grid;grid-template-columns:minmax(0,2fr) minmax(265px,1fr);gap:18px;align-items:start}
+.mediaLibrary .mlGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.mediaLibrary .mlGrid>p{grid-column:1/-1;text-align:center;padding:45px 0}
+.mediaLibrary .mlGrid button{padding:0 0 10px;text-align:left;overflow:hidden;min-width:0;border-radius:10px;color:#183e35}
+.mediaLibrary .mlGrid button[aria-pressed=true]{border-color:#16836b;box-shadow:0 0 0 2px #16836b;background:#f1faf6}
+.mediaLibrary .mlGrid img,.mediaLibrary .mlZoom img{background:#eaf1ee;display:block;width:100%;height:122px;object-fit:contain;font-size:12px}
+.mediaLibrary .mlGrid strong,.mediaLibrary .mlGrid small{display:block;padding:0 10px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.mediaLibrary .mlGrid strong{margin:9px 0 3px;font-weight:600}
+.mediaLibrary .mlGrid .mlReady small{color:#087459}
+.mediaLibrary .mlPage{margin:14px 0 0}
+.mediaLibrary .mlPage>:first-child{margin-right:auto}
+.mediaLibrary .mlDetails{background:#fff;border:1px solid #d6e3dd;border-radius:12px;padding:16px;min-width:0}
+.mediaLibrary .mlZoom{position:relative;width:100%;padding:0;overflow:hidden}
+.mediaLibrary .mlZoom span{position:absolute;bottom:6px;right:6px;background:#163a33da;color:#fff;font-size:12px;padding:3px 8px;border-radius:4px}
+.mediaLibrary .mlZoom img{height:160px}
+.mediaLibrary .mlDetails label,.mediaLibrary .mlDetails small{display:block;margin:10px 0 0}
+.mediaLibrary .mlDetails label{font-weight:600;color:#264b41}
+.mediaLibrary .mlDetails :is(input[type=text],textarea){display:block;width:100%;margin:5px 0;font-weight:400;resize:vertical}
+.mediaLibrary .mlDetails .mlConsent{display:flex;align-items:center;gap:7px;font-weight:400}
+.mediaLibrary .mlConsent input{margin:0;accent-color:#087459;width:17px;height:17px;flex-shrink:0}
+.mediaLibrary .mlActions{margin-top:16px}
+.mediaLibrary dialog{max-width:86vw;max-height:93vh;padding:16px 24px;border:none;border-radius:14px;color:#163e36}
+.mediaLibrary dialog::backdrop{background:#0a241eb8}
+.mediaLibrary dialog img{display:block;margin:12px auto;max-width:78vw;max-height:69vh;object-fit:contain}
+.mediaLibrary dialog .mlPage{margin:0}
+.mediaLibrary dialog :is(p,b){overflow-wrap:anywhere}

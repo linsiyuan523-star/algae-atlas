@@ -21,6 +21,7 @@ function draw(top=0){
  root.innerHTML=render()
  showTools()
  refreshTools()
+ siteEditions.refresh()
  if(page==='home')$('[data-nav=home]').setAttribute('aria-current','page')
  if(returnSearch&&query) {
   const node=document.createElement('button');node.className='searchBack';node.dataset.open='find';node.innerHTML=icon('prev')+c('返回搜索结果','Back to search')
@@ -51,7 +52,7 @@ function route(k,restore=false){
  focusOn('main')
 }
 if('scrollRestoration' in history)history.scrollRestoration='manual'
-window.addEventListener('pageshow',e=>{if(e.persisted)refreshTools()})
+window.addEventListener('pageshow',e=>{if(e.persisted){refreshTools();siteEditions.refresh(true)}})
 window.addEventListener('popstate',()=>route(destination(),true))
 window.addEventListener('hashchange',()=>{if(destination()!==page)route(destination(),true)})
 function updateLocale(){
@@ -111,7 +112,10 @@ document.addEventListener('click',async e=>{
   if(h&&(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey))return
   e.preventDefault()
   returnSearch=view==='find'&&query.trim().length>0
-  return route(d.open)
+  const result=returnSearch&&hit.closest('#matches')&&d.open!==page
+  route(d.open)
+  if(result&&page===d.open)siteEditions.search()
+  return
  }
  if(h==='#home'||h==='#top'){e.preventDefault();window.scrollTo({top:0,behavior:'smooth'});focusOn(h==='#top'?'header .brand':'main');return}
  if(d.step){
@@ -155,6 +159,8 @@ document.addEventListener('focusin',e=>{if(!e.target.closest('.drop'))setMenu(fa
 document.addEventListener('fullscreenchange',simAction)
 loadProgress()
 page=destination()
-if(page==='uncultured')document.title=nameOf(page)+' · '+actualName()
-else if(page!=='home'||lang)draw()
-else $('[data-nav=home]').setAttribute('aria-current','page')
+if(page==='uncultured'||(page==='home'&&!lang)){
+ if(page==='uncultured')document.title=nameOf(page)+' · '+actualName()
+ else $('[data-nav=home]').setAttribute('aria-current','page')
+ siteEditions.refresh()
+}else draw()
