@@ -1,28 +1,54 @@
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import type { NextConfig } from "next";
 
 import routes from "./team-web/routes.json";
 
-// Leave existing phone/tablet entry points in the App Router. Only
-// the exact desktop routes below are eligible, never article slugs.
-const legacyPages = new Set(["home", "team", "overview", "learning", "collab", "feeds"]);
-const mobileAgent = ".*(?:Android|android|Mobile|mobile|iPhone|iPad|iPod|IEMobile|Windows Phone).*";
-const desktopPages = Object.entries(routes).map(([key, slug]) => ({
+// Only the Next release includes the generated site. The content workbench
+// and its vinext preview can still render the underlying editorial records.
+const publish = process.env.TEAM_PREVIEW !== "1" &&
+  existsSync(join(process.cwd(), "public/team-web/zh/home.html"));
+const sitePages = Object.entries(routes).map(([key, slug]) => ({
   source: "/:locale(zh|en)" + (slug ? "/" + slug : ""),
   destination: "/team-web/:locale/" + key + ".html",
-  ...(legacyPages.has(key) ? {
-    has: [{ type: "header" as const, key: "user-agent", value: ".+" }],
-    missing: [{ type: "header" as const, key: "user-agent", value: mobileAgent }],
-  } : {}),
 }));
+const retired: Record<string, string> = {
+  "news/:path*": routes.team,
+  "outputs/:path*": routes.overview,
+  "algae/:path*": routes.collection,
+  "contact/:path*": routes.collab,
+  "about/:path*": routes.credits,
+  "privacy/:path*": routes.privacy,
+  "insights/:path*": routes.overview,
+  "applications/:path*": routes.overview,
+  "projects/:path*": routes.overview,
+  "observations/:path*": routes.bloom,
+  "team/:path+": routes.team,
+  "live-feeds/:path+": routes.feeds,
+  "collaboration/:path+": routes.collab,
+  "tutorials/:path+": routes.learning,
+  "research/microalgae": routes.micro,
+  "research/macroalgae": routes.macro,
+  "research/algal-blooms": routes.bloom,
+  "research/live-feeds": routes.feeds,
+};
 
 const nextConfig: NextConfig = {
   typescript: {
     tsconfigPath: "./tsconfig.next.json",
   },
+  env: { TEAM_WEBSITE: publish ? "1" : "0" },
   poweredByHeader: false,
+  async redirects() {
+    return publish ? Object.entries(retired).map(([from, to]) => ({
+      source: "/:locale(zh|en)/" + from,
+      destination: "/:locale/" + to,
+      permanent: false,
+    })) : [];
+  },
   async rewrites() {
     return {
-      beforeFiles: desktopPages,
+      beforeFiles: publish ? sitePages : [],
       afterFiles: [
         {
           source: "/:indexNowKey([A-Za-z0-9-]{8,128}).txt",
@@ -34,10 +60,6 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return [
-      ...desktopPages.filter(rule => rule.missing).map(({ source }) => ({
-        source,
-        headers: [{ key: "Vary", value: "User-Agent" }],
-      })),
       {
         source: "/(.*)",
         headers: [

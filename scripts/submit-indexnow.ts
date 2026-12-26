@@ -12,6 +12,8 @@ function errorMessage(error: unknown) {
 }
 
 function getSubmissionUrls() {
+  // Submit the public website, never the content preview.
+  process.env.TEAM_WEBSITE = "1";
   const urlList = [...new Set(sitemap().map((entry) => entry.url))];
 
   if (urlList.length === 0) {

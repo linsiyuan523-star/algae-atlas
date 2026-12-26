@@ -1,4 +1,4 @@
-// Build the bilingual desktop pages before Next indexes public assets.
+// Build the bilingual pages before Next indexes public assets.
 const fs = require('node:fs')
 const path = require('node:path')
 const vm = require('node:vm')
@@ -68,7 +68,7 @@ for (const locale of ['zh','en']) {
 <html lang="${zh?'zh-CN':'en'}">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=1100">
 <meta name="theme-color" content="#06271f">
 <title>${title}</title>
 <meta name="description" content="${key==='home'?'':title+' · '}${summary}">

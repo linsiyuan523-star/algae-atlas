@@ -186,6 +186,7 @@ function renderContentDetail(record: PublicRecord, locale: Locale): React.ReactN
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  if (process.env.TEAM_WEBSITE === "1") return {};
   const { locale: rawLocale, slug = [] } = await params;
   if (!validLocale(rawLocale)) return {};
   const locale = rawLocale;
@@ -237,6 +238,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 export function generateStaticParams() {
+  if (process.env.TEAM_WEBSITE === "1") return [];
   const base = ["team", "research", "live-feeds", "collaboration", "outputs", "tutorials", "algae", "news", "contact", "about", "privacy", "insights", "applications", "projects"];
   const legacyDetails = [
     ...projects.map((entry) => ["projects", entry.id]),
@@ -253,6 +255,7 @@ export function generateStaticParams() {
 }
 
 export default async function LocalizedPage({ params, searchParams }: PageProps) {
+  if (process.env.TEAM_WEBSITE === "1") notFound();
   const { locale: rawLocale, slug = [] } = await params;
   const query = await searchParams;
   if (!validLocale(rawLocale) || slug.length > 2) notFound();

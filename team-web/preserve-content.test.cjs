@@ -46,3 +46,18 @@ test('aborts on links and on missing content metadata', t=>{
   assert.throws(()=>preserve(base,target))
   assert.ok(!fs.existsSync(path.join(target,'.content-sha')))
 })
+test('a clean main checkout can receive an existing uploads tree', t=>{
+  const {base,current,target}=fixture(t)
+  fs.rmdirSync(path.join(target,'public/images/uploads'))
+  assert.equal(preserve(base,target),'c'.repeat(40))
+  for (const file of ['public/images/uploads/image.webp','content/records/news.md']) {
+    assert.deepEqual(fs.readFileSync(path.join(target,file)),fs.readFileSync(path.join(current,file)))
+  }
+  assert.equal(fs.realpathSync(path.join(base,'current')),current)
+})
+test('a missing source upload directory still stops a release', t=>{
+  const {base,current,target}=fixture(t)
+  fs.rmSync(path.join(current,'public/images/uploads'),{recursive:true})
+  assert.throws(()=>preserve(base,target),{code:'ENOENT'})
+  assert.ok(!fs.existsSync(path.join(target,'.content-sha')))
+})

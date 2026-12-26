@@ -1,4 +1,4 @@
-// Exercise the real Next router in CI, including the mobile fall-through.
+// Exercise the real Next router in CI, on both desktop and mobile.
 const {spawn} = require('node:child_process')
 const net = require('node:net')
 const {once} = require('node:events')
@@ -44,24 +44,41 @@ async function verify() {
         assert.ok(html.includes('href="https://sycszy.icu'+url+'"'),url)
         assert.ok(html.includes('/team-web/site-') && html.includes('粤ICP备2026098454号'),url)
         if (key==='home') assert.match(html,/--img-oocystis/,url)
-        if (['home','learning','team','collab','overview','feeds'].includes(key)) {
-          const phone = await request(url,mobile)
-          assert.equal(phone.status,200,url)
-          const legacy = await phone.text()
-          assert.ok(legacy.includes('粤ICP备2026098454号') && !legacy.includes('/team-web/site-'),url)
-        }
+        assert.doesNotMatch(html, /href="[^"]*\/(?:zh|en)\/(?:news|outputs|about|contact|privacy)\b/,url)
+        const phone = await request(url,mobile)
+        assert.equal(phone.status,200,url)
+        assert.ok(await phone.text() === html,'Different mobile content: '+url)
       }
-      for (const slug of ['news','outputs','contact','privacy']) {
+      for (const [slug,target] of Object.entries({
+        news:'team', 'news/old-entry':'team', outputs:'research',
+        contact:'collaboration', privacy:'learning-privacy', about:'image-credits',
+        algae:'resources/strains', 'algae/old-record':'resources/strains',
+        'team/former':'team','live-feeds/old':'live-feeds',
+        'tutorials/old':'tutorials','collaboration/past':'collaboration',
+        'research/microalgae':'research/micro','research/algal-blooms':'research/blooms',
+        'insights/old':'research','applications/old':'research','projects/old':'research'
+      })) {
         const res = await request('/'+locale+'/'+slug)
+        assert.ok(res.redirected,slug)
+        assert.equal(new URL(res.url).pathname,'/'+locale+'/'+target,slug)
         assert.equal(res.status,200,slug)
-        await res.text()
+        assert.ok((await res.text()).includes('/team-web/site-'),slug)
+      }
+    }
+    const sitemap = await request('/sitemap.xml')
+    assert.equal(sitemap.status,200)
+    const xml = await sitemap.text()
+    assert.equal((xml.match(/<loc>/g)||[]).length,2*Object.keys(routes).length)
+    for (const locale of ['zh','en']) {
+      for (const slug of Object.values(routes)) {
+        assert.ok(xml.includes('<loc>https://sycszy.icu/'+locale+(slug?'/'+slug:'')+'</loc>'),slug)
       }
     }
     const photo = await request('/team-assets/oocystis.webp')
     assert.ok(photo.ok)
     assert.match(photo.headers.get('content-type')||'',/image\/webp/)
     assert.ok((await photo.arrayBuffer()).byteLength>0)
-    console.log('Next.js routing passed for both languages, mobile, legacy pages and the Oocystis image.')
+    console.log('Next.js routing passed for both languages, mobile, retired page redirects, sitemap and the Oocystis image.')
   } finally {
     child.kill('SIGTERM')
   }
