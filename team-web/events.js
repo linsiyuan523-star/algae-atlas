@@ -152,5 +152,6 @@ document.addEventListener('focusin',e=>{if(!e.target.closest('.drop'))setMenu(fa
 document.addEventListener('fullscreenchange',simAction)
 loadProgress()
 page=destination()
-if(page!=='home'||lang)draw()
+if(page==='uncultured')document.title=nameOf(page)+' · '+actualName()
+else if(page!=='home'||lang)draw()
 else $('[data-nav=home]').setAttribute('aria-current','page')

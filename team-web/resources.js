@@ -10,7 +10,7 @@ const fmt=v=>v.toLocaleString('en-US')
 const resourceTabs=()=>`<nav class="resourcesNav wrap flex" aria-label="${t(navresources)}">${['resources',...resKeys].map(k=>`<button data-open="${k}" ${page===k?'aria-current="page"':''}>${resourceName(k)}</button>`).join('')}</nav>`
 const portalText={
  collection:['追溯藻株的采集来源、保存记录与相关论文。','Trace a strain’s origin and find its published records.'],
- uncultured:['筛选反复检出、尚未查到培养株记录的微藻。','Find recurring environmental sequences without a documented culture match.'],
+ uncultured:['检索 8,228 条候选记录，查看采样证据与近缘参考。','Explore 8,228 records, sample evidence and reference material.'],
  feeds:['了解微藻饵料如何影响浮游动物的发育与繁殖。','Explore how algal diets affect zooplankton development and reproduction.']
 }
 function portalImage(k){

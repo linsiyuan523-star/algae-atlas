@@ -169,3 +169,13 @@ html[lang=en] .nav{gap:clamp(19px,2.3vw,36px)}
  .gateText{padding:16px 14px}
  .gateGrid{gap:16px}
 }
+
+.candidateSite{background:#f2f6f2}
+.candidateSite .catalogHeading{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.candidateNav{height:54px}
+.candidateNav .resourcesNav{width:auto;max-width:none;margin:0;padding:0;border:0}
+.candidateNav .resourcesNav button{padding:12px 0;font-size:15px}
+.candidateSwitch{gap:7px;border:1px solid #b6d1c3;border-radius:20px;padding:5px 15px;font-size:14px;color:#145d46}
+.candidateSwitch:hover,.candidateSwitch[aria-expanded=true]{background:#125c4b;color:white}
+.candidateFrame{display:block;border:0;width:100%;height:calc(100vh - var(--head) - 54px);height:calc(100dvh - var(--head) - 54px);min-height:490px;background:#f2f6f2}
+.candidateSite [hidden]{display:none!important}

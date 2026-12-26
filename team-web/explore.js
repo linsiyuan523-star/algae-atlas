@@ -47,14 +47,30 @@ function scopeNotes(){
  return `<details class="criteria"><summary>${c('如何理解这些数字？查看判据和数据来源','How to read these counts · Criteria and sources')}</summary><div class="detailText">
  <p>${c('候选库主选集按 18S rRNA 基因 V4 区的可比片段筛选。在已核查的参考记录中，尚未找到相应的培养株序列。数据库覆盖有限，不能据此断言全球从未培养过这些微藻。一个序列型也未必对应一个独立物种。','The primary set uses comparable 18S rRNA gene V4 regions. The references screened did not yield a corresponding cultured-strain sequence. Reference coverage is incomplete and each sequence type need not be a distinct species.')}</p>
  <p>${c('中国检出地区按城市、具名海域、湖泊或采样区域归并。同一区域的不同文库可以来自同一天。不同区域的单次记录不能合并充作同一区域的重复检出。水体类型沿用样品环境分组，咸水含半咸水。跨洲筛选会显示入选序列涉及的全部大洲。地区统计可重复计入同一条序列，不能直接相加。','Chinese regions are defined by cities, named seas, lakes or survey areas. Libraries may come from the same day, but single detections from different areas are not pooled. Water types use habitat annotations. Saline includes brackish water. The continental chart shows every continent represented by the selected sequences, so the bars may overlap.')}</p>
- <p>${c('数据取自团队整理的《微藻候选库》V4 Compact 12 全球扩充版主选集，含南海水体转录本。本页只提供汇总，未包含原始序列、站点、候选编号及优先排序。相关公共数据可参阅','Figures are aggregated from the primary set of the team’s V4 Compact 12 global candidate catalogue, including South China Sea water transcripts. Raw sequences, sites, candidate IDs and priorities are omitted. Related public data include ')} ${ext('https://zenodo.org/records/21106507','metaPR²')} ${c('与','and')} ${ext('https://zenodo.org/records/7804946','EukBank')}${c('。','.')}</p></div></details>`
+ <p>${c('数据取自团队整理的《微藻候选库》V4 Compact 12 全球扩充版主选集，含南海水体转录本。点击“候选库”可逐条查阅与导出序列、采样证据及培养记录核查结果。相关公共数据可参阅','Figures are aggregated from the primary set of the team’s V4 Compact 12 global candidate catalogue, including South China Sea water transcripts. Open the catalogue to view individual sequences, sampling evidence and screening results. Related public data include ')} ${ext('https://zenodo.org/records/21106507','metaPR²')} ${c('与','and')} ${ext('https://zenodo.org/records/7804946','EukBank')}${c('。','.')}</p></div></details>`
 }
 function unPage(){
- return `<section class="band band-explore"><div class="backstage"><div class="artOcean">${oceanArt()}</div></div><div class="wrap">${crumbs('resources')}<div class="bandTitle"><h1>${nameOf(page)}</h1></div><p>${c('这里汇总了在环境中反复检出、在已核查的全球资料中尚未找到对应培养株记录的候选序列型。','These recurring environmental sequence types have no matching cultured reference in the global records screened so far.')}</p></div></section>${resourceTabs()}<div class="wrap explore"><div class="exploreTop split"><div><b>${c('检出范围','Detection scope')}</b><span>${c('主选集共 7,297 个候选序列型，三个范围有重叠。','7,297 candidate sequences in total. The three scopes overlap.')}</span></div><small>V4 Compact 12</small></div><div id="scopeBar">${rangeSelect()}${searchScope()}</div><div id="scopeList">${scopeList()}</div>${scopeNotes()}</div>`+bottomLinks([['resources',c('浏览全部团队资源','All team resources')],['collection',c('查阅有文献依据的记录','Review documented material')],['micro',c('探索微藻研究问题','Explore research questions')]])
+ const locale=c('zh','en')
+ const label=c('候选库','Catalogue')
+ const charts=c('统计图表','Charts')
+ return `<section class="candidateSite"><h1 class="catalogHeading">${nameOf(page)}</h1>
+ <div class="candidateNav wrap split">${resourceTabs()}
+ <button type="button" class="candidateSwitch flex" data-action="switchCatalogue" aria-expanded="false" aria-controls="candidateCharts">${icon('grid')}<span>${charts}</span></button></div>
+ <iframe class="candidateFrame" src="${cataloguePath}?lang=${locale}" title="${nameOf(page)} · ${label}" referrerpolicy="same-origin"></iframe>
+ <div id="candidateCharts" class="wrap explore" hidden><div class="exploreTop split"><div><b>${c('检出范围','Detection scope')}</b><span>${c('主选集共 7,297 个候选序列型，三个范围有重叠。','7,297 primary candidates. The three scopes overlap.')}</span></div><small>V4 Compact 12</small></div><div id="scopeBar">${rangeSelect()}${searchScope()}</div><div id="scopeList">${scopeList()}</div>${scopeNotes()}</div></section>`
 }
 routes.uncultured=unPage
 function reloadScope(){el('scopeBar').innerHTML=rangeSelect()+searchScope();el('scopeList').innerHTML=scopeList()}
 function resourceClick(d){
+ if(d.action==='switchCatalogue'){
+  const charts=el('candidateCharts'),control=$('.candidateSwitch')
+  charts.hidden=!charts.hidden
+  $('.candidateFrame').hidden=!charts.hidden
+  control.setAttribute('aria-expanded',String(!charts.hidden))
+  control.querySelector('span').textContent=charts.hidden?c('统计图表','Charts'):c('候选库','Catalogue')
+  window.scrollTo({top:0,behavior:'instant'})
+  return true
+ }
  if(d.action==='resetStrain'){strainFilter=cleanStr();el('strainBar').innerHTML=strainQuery();el('strainList').innerHTML=strainList();focusOn('#strainQ');return true}
  if(d.scope!=null||d.action==='resetScope'){sel=setCleanScope(d.scope!=null?+d.scope:sel.scope);reloadScope();focusOn('.scopes [aria-pressed=true]');return true}
  if(d.bfield){const k=d.bfield;sel[k]=sel[k]===+d.bnum?-1:+d.bnum;reloadScope();focusOn('[data-scopepick="'+k+'"]');$('#scopeBar').scrollIntoView({block:'nearest'});return true}

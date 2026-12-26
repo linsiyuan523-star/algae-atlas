@@ -8,6 +8,7 @@ const routes = require('./routes.json')
 const read = file => fs.readFileSync(path.join(__dirname, file), 'utf8')
 const out = path.join(__dirname, '../public/team-web')
 const assets = path.join(__dirname, '../public/team-assets')
+const cataloguePath = require('../catalog/build.cjs')(out)
 const files = fs.readdirSync(assets).filter(f => f.endsWith('.webp')).sort()
 const imageVars = files.map(f => `--img-${f.slice(0,-5)}:url("/team-assets/${f}");`).join('\n')
 const styles = ['ui', 'inner', 'lab', 'resources', 'sim', 'update', 'training']
@@ -18,6 +19,7 @@ const source = [
   '"use strict";',
   'const pagePaths='+JSON.stringify(routes)+';',
   "const linkPath=(key,locale=choose('zh','en'))=>'/'+locale+(pagePaths[key]?'/'+pagePaths[key]:'');",
+  'const cataloguePath='+JSON.stringify(cataloguePath)+';',
   read('site.js'),
   'const lab='+read('lab-more.json')+';',
   read('instruments.js'), read('additions.js'),
@@ -44,8 +46,7 @@ function bundle(text, ext) {
 }
 const cssURL = bundle(css, 'css')
 const jsURL = bundle(js, 'js')
-const logo = evaluate('logo').replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" color="#096852" ')
-const iconURL = bundle(logo, 'svg')
+const iconURL = '/team-assets/oocystis-mark.webp'
 for (const locale of ['zh','en']) {
   const zh = locale==='zh'
   const dir = path.join(out,locale)
@@ -60,6 +61,8 @@ for (const locale of ['zh','en']) {
     assert.equal((html.match(/<h1[ >]/g)||[]).length,1,key)
     assert.ok(html.includes('粤ICP备2026098454号'),key)
     assert.doesNotMatch(html,/undefined|NaN|审阅稿|原站提供|noindex/)
+    assert.equal((html.match(/src="\/team-assets\/oocystis-mark.webp"/g)||[]).length,2,key)
+    assert.equal(html.includes('<iframe class="candidateFrame"'),key==='uncultured',key)
     if (key==='home') assert.match(html,/--img-oocystis/)
     for (const [,dest] of html.matchAll(/data-open="([^"]+)"/g)) {
       assert.ok(dest==='find'||Object.hasOwn(routes,dest),dest)
