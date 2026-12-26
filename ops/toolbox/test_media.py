@@ -118,6 +118,7 @@ class LibraryTest(unittest.TestCase):
         self.assertNotIn(key, ids)
         self.assertEqual(media.get(self.root, key), legacy)
         self.assertEqual(media.read(self.root, key), (image, "image/webp"))
+        self.assertEqual(media.source(self.root, key), (image, "image/webp"))
         self.assertEqual(media.read(self.root, key, thumb=True), (thumb, "image/webp"))
 
     def test_original_still_validated(self):

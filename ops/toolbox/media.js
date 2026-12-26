@@ -12,6 +12,7 @@ async function mountMedia(container, request, canEdit, onPick) {
         <option value="pending">待核对</option><option value="archived">已归档</option>
       </select>
       <button type="button" data-cmd="refresh">刷新图库</button>
+      <button type="button" data-cmd="local">编辑本地图片</button>
       <label class="mlChoice"><input class="mlCompress" type="checkbox" checked>自动压缩</label>
       <button type="button" class="mlPrimary" data-cmd="upload">＋ 上传图片</button>
       <input hidden type="file" accept=".png,.jpg,.jpeg,.webp" multiple>
@@ -26,6 +27,7 @@ async function mountMedia(container, request, canEdit, onPick) {
       <div class="mlDetails">
         <button type="button" class="mlZoom" aria-label="放大预览"><img alt=""><span>放大预览</span></button>
         <small class="mlFile"></small>
+        <button type="button" class="mlEdit" data-cmd="edit">裁剪与格式转换</button>
         <div class="mlSwitch" hidden>
           <button type="button" class="mlPrimary" data-cmd="replace">替换图片</button>
           <button type="button" data-cmd="restore">恢复上一版</button>
@@ -47,6 +49,7 @@ async function mountMedia(container, request, canEdit, onPick) {
       <div class="mlPage">
         <h2>替换图片</h2>
         <label class="mlChoice"><input class="mlCompress" type="checkbox" checked>自动压缩</label>
+        <button type="button" data-cmd="edit-new">裁剪与格式转换</button>
         <button type="button" data-cmd="choose">选择新图片</button>
         <input hidden type="file" accept=".png,.jpg,.jpeg,.webp">
       </div>
@@ -66,11 +69,13 @@ async function mountMedia(container, request, canEdit, onPick) {
         <button type="button" data-cmd="cancel">取消</button>
         <button type="button" class="mlPrimary" data-cmd="confirm-replace" disabled>确认替换</button>
       </div>
-    </dialog>`;
+    </dialog>
+    <input type="file" class="mlLocal" hidden accept=".png,.jpg,.jpeg,.webp">
+    <input type="file" class="mlSwapLocal" hidden accept=".png,.jpg,.jpeg,.webp">`;
   container.replaceChildren(ui);
   const find = selector => ui.querySelector(selector);
   const cmd = name => find('[data-cmd="' + name + '"]');
-  const search = find('input[type="search"]'), filter = find('select'), files = find('input[type="file"]');
+  const search = find('input[type="search"]'), filter = find('select'), files = find('.mlBar input[multiple]');
   const title = find('input[type="text"]'), credit = find('textarea'), allowed = find('.mlConsent input');
   const compress = find('.mlBar .mlCompress');
   const grid = find('.mlGrid'), detail = find('.mlDetails'), preview = find('.mlZoom img'), modal = find('dialog');
@@ -99,6 +104,7 @@ async function mountMedia(container, request, canEdit, onPick) {
   compress.onchange = () => modeHelp(find('.mlHelp'), compress.checked);
   if (canEdit) compress.onchange();
   else find('.mlHelp').textContent = '图库为只读模式。官网原图沿用现有展示，新增引用需要先核对授权。';
+  cmd('local').hidden = !canEdit;
   cmd('upload').hidden = cmd('save').hidden = cmd('archive').hidden = !canEdit;
   cmd('pick').hidden = typeof onPick !== 'function';
   if (onPick && !canEdit) filter.value = 'approved';
@@ -148,7 +154,7 @@ async function mountMedia(container, request, canEdit, onPick) {
   function controls() {
     cmd('save').disabled = !changed;
     cmd('archive').disabled = changed;
-    cmd('replace').disabled = changed;
+    cmd('edit').disabled = cmd('replace').disabled = changed;
     cmd('pick').disabled = changed || current.archived || !current.approved;
     find('.mlHint').textContent = changed ? '请先保存修改。' : current.archived
       ? '恢复后可以继续编辑和选用。'
@@ -167,6 +173,7 @@ async function mountMedia(container, request, canEdit, onPick) {
     title.disabled = credit.disabled = allowed.disabled = !canEdit || item.archived || !!item.replaced;
     cmd('save').hidden = !canEdit || item.archived || !!item.replaced;
     cmd('archive').hidden = !canEdit || !!item.replaced;
+    cmd('edit').hidden = !canEdit || item.archived;
     find('.mlSwitch').hidden = !canReplace || item.archived;
     cmd('restore').hidden = !item.replaced;
     cmd('archive').textContent = item.archived ? '恢复' : '归档';
@@ -302,6 +309,35 @@ async function mountMedia(container, request, canEdit, onPick) {
     modal.querySelector('img').dataset.key = '';
     modal.querySelector('img').removeAttribute('src');
   };
+  let openSwap;
+  if (canEdit) {
+    const local = find('.mlLocal');
+    async function editor(input) {
+      const target = !input && current;
+      const source = input || await request('media-source', {id:target.id});
+      setMessage();
+      const result = await editPhoto(ui, source, {
+        name: input ? input.name : target.name, bytes,
+        save: file => request('media-upload',file,{compress:false}),
+        replaceLabel: target && canReplace ? '用于替换…' : ''
+      });
+      if (result?.file) return openSwap(result.file);
+      if (!result?.item) return;
+      const item = result.item;
+      oldSearch = search.value = '';
+      oldFilter = filter.value = item.archived ? 'archived' : 'active';
+      await load(item.id);
+      if (current?.id !== item.id) setMessage('相同文件已用于替换，未重复保存。可切换至“已替换”查看。');
+      else setMessage(item.duplicate ? '图库中已有相同文件，未重复保存。' : '已另存到图库。原图和官网均未改变，选用新图前请核对出处和授权。');
+    }
+    cmd('edit').onclick = () => run(() => editor(null));
+    cmd('local').onclick = () => { if (confirmChange()) local.click(); };
+    local.onchange = () => {
+      const file = local.files[0];
+      local.value = '';
+      if (file) run(() => editor(file));
+    };
+  }
   if (canReplace) {
     const swap = find('.mlSwap'), picker = find('.mlSwap input[type=file]');
     const mode = find('.mlSwap .mlCompress'), rights = find('.mlRights input');
@@ -355,11 +391,22 @@ async function mountMedia(container, request, canEdit, onPick) {
       rights.checked = false;
       ready();
     }
-    cmd('replace').onclick = () => run(async () => {
-      info = await inspect();
-      file = null;
-      mode.checked = compress.checked;
+    let edited = false;
+    function fileMode(isEdited) {
+      edited = isEdited;
+      mode.closest('label').hidden = edited;
+      mode.checked = !edited && compress.checked;
       modeHelp(find('.mlMode'), mode.checked);
+      if (edited) {
+        find('.mlMode').classList.remove('mlError');
+        find('.mlMode').textContent = '已按编辑器所选格式和尺寸生成，发布时保留此文件，不会再次转码。';
+      }
+    }
+    cmd('replace').onclick = () => run(() => openSwap());
+    openSwap = async prepared => {
+      info = await inspect();
+      file = prepared || null;
+      fileMode(!!prepared);
       nextTitle.value = nextCredit.value = '';
       resetNew();
       oldData.textContent = describe(info.item);
@@ -379,7 +426,12 @@ async function mountMedia(container, request, canEdit, onPick) {
         oldData.textContent = describe(info.item, before);
         message(info.pages.length ? '旧图将保留，替换后可以恢复上一版。' : '未发现正在引用此图的页面。此次替换仅更新图库。');
       });
-    });
+      if (prepared && swap.open) {
+        nextTitle.value = info.item.title;
+        nextCredit.value = info.item.credit;
+        await prepare(false);
+      }
+    };
     function prepare(resetText) {
       resetNew();
       if (resetText) nextTitle.value = nextCredit.value = '';
@@ -406,9 +458,29 @@ async function mountMedia(container, request, canEdit, onPick) {
       modeHelp(find('.mlMode'), mode.checked);
       if (file) prepare(false);
     };
+    const newLocal = find('.mlSwapLocal');
+    async function editNew(source, chosen) {
+      let result;
+      await processSwap('正在读取图片…', async () => {
+        const latest = find('.mlResult');
+        result = await editPhoto(ui, source, {name:source.name, bytes, replaceLabel:'使用编辑结果'});
+        if (!result) latest.textContent = '已取消编辑。';
+      });
+      if (!result) return;
+      file = result.file;
+      fileMode(true);
+      await prepare(chosen);
+    }
+    cmd('edit-new').onclick = () => file ? editNew(file,false) : newLocal.click();
+    newLocal.onchange = () => {
+      const source = newLocal.files[0];
+      newLocal.value = '';
+      if (source) editNew(source,true);
+    };
     cmd('choose').onclick = () => picker.click();
     picker.onchange = () => {
       if (!picker.files.length) return;
+      if (edited) fileMode(false);
       file = picker.files[0];
       picker.value = '';
       prepare(true);

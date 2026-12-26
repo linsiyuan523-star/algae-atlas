@@ -1,0 +1,25 @@
+.cropStage{width:100%;height:100%;position:relative;overflow:hidden;background:#152925;border-radius:9px;touch-action:none;user-select:none;cursor:crosshair}
+.cropStage:focus-visible{outline:2px solid #38ad90;outline-offset:2px}
+.cropFrame{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:repeating-conic-gradient(#eeefef 0 25%,#d4dad8 0 50%) 0 0/18px 18px}
+.cropStage .cropFrame>img{display:block;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;object-fit:fill;image-orientation:from-image;pointer-events:none}
+.cropMask{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.cropMask>div,.cropBox{position:absolute;left:var(--crop-left);top:var(--crop-top);width:var(--crop-width);height:var(--crop-height)}
+.cropMask>div{box-shadow:0 0 0 200vmax rgba(3,18,15,.62)}
+.cropBox{cursor:move;container-type:size;box-shadow:0 0 0 1.5px white,0 0 0 2.5px #083f36aa}
+.cropBox.cropFull{cursor:crosshair}
+.cropBox::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(to right,transparent calc(100% - 1px),#fff8 0) 0 0/33.333333% 100%,linear-gradient(to bottom,transparent calc(100% - 1px),#fff8 0) 0 0/100% 33.333333%}
+.cropBox [data-handle]{position:absolute;display:grid;place-items:center;left:50%;top:50%;width:20px;height:20px;transform:translate(-50%,-50%)}
+.cropBox [data-handle]::after{content:"";display:block;width:10px;height:10px;border-radius:3px;border:1px solid #0b5d4c;background:white;box-shadow:0 1px 5px #051f1966}
+.cropBox [data-handle]:hover::after{background:#71efc3}
+.cropBox [data-handle*=w]{left:0}
+.cropBox [data-handle*=e]{left:100%}
+.cropBox [data-handle*=n]{top:0}
+.cropBox [data-handle*=s]{top:100%}
+.cropBox :is([data-handle=n],[data-handle=s]){cursor:ns-resize}
+.cropBox :is([data-handle=e],[data-handle=w]){cursor:ew-resize}
+.cropBox :is([data-handle=se],[data-handle=nw]){cursor:nwse-resize}
+.cropBox :is([data-handle=ne],[data-handle=sw]){cursor:nesw-resize}
+.cropBox :is([data-handle=n],[data-handle=s])::after{width:16px;height:5px}
+.cropBox :is([data-handle=e],[data-handle=w])::after{height:16px;width:5px}
+@container (width < 54px){.cropBox :is([data-handle=n],[data-handle=s]){display:none}}
+@container (height < 54px){.cropBox :is([data-handle=e],[data-handle=w]){display:none}}

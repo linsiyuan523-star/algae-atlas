@@ -277,3 +277,18 @@ def read(root, id, thumb=False):
                   "文件与上传的图片不一致，请核实后再试")
     _validate(data, TYPES[SUFFIX[mime]])
     return data, mime
+
+
+def source(root, key):
+    """Read the best stored copy for editing, never the generated preview."""
+    if get(root, key)["source"] == "upload":
+        # Includes old uploads whose only retained copy is an encoded WebP.
+        return read(root, key)
+    _, path = _existing()[key]
+    raw = p.read(path, MAX_UPLOAD)
+    p.require(sha256(raw).hexdigest() == key, "原图已更新，请刷新")
+    kind = TYPES[path.suffix.lower()]
+    # Two legacy camera JPEGs include data after EOI. Only the authenticated
+    # editor receives these exact bytes. Its export is freshly encoded.
+    _validate(raw, kind, reencode=True)
+    return raw, "image/" + kind

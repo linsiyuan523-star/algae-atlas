@@ -136,7 +136,7 @@ async function request(name,data={},options={}){
   headers['X-Compress']=options.compress===false?'0':'1'
  }
  const r=await fetch('/api/'+name,{method:'POST',cache:'no-store',redirect:'error',headers,body:photo?data:JSON.stringify(data)})
- if(name==='media-file'&&r.ok)return r.blob()
+ if((name==='media-file'||name==='media-source')&&r.ok)return r.blob()
  const output=await r.json()
  if(!r.ok)throw new Error(output.error||'操作失败')
  return output

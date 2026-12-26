@@ -68,7 +68,7 @@ class ManagementAPI(unittest.TestCase):
             proc.wait(timeout=8)
         proc.stdout.close()
 
-    def post(self, action, data=None, token=None, status=200, headers=None):
+    def post(self, action, data=None, token=None, status=200, headers=None, *, mime=None):
         head = {"Origin": self.origin, "Content-Type": "application/json"}
         if token != "":
             head["X-Tool-Key"] = self.owner if token is None else token
@@ -84,6 +84,8 @@ class ManagementAPI(unittest.TestCase):
             if status is None:
                 return response.status
             self.assertEqual(response.status, status, action)
+            if mime:
+                self.assertEqual(response.getheader("Content-Type"), mime)
             if response.getheader("Content-Type").startswith("image/"):
                 return raw
             result = json.loads(raw)
@@ -298,6 +300,45 @@ class ManagementAPI(unittest.TestCase):
         args = dict(id=target,stamp=info["stamp"],replacement=photo["id"],
                     title="新图说明",credit="新图出处",approved=True)
         return dict(args,**other)
+
+    def test_edit_source_is_full_resolution_and_restricted(self):
+        self.start(team=True)
+        editor = self.grant("editor")
+        key = self.img("bloom.jpg")["id"]
+        for token in ("", self.grant("viewer"), self.grant("reviewer")):
+            self.post("media-source",dict(id=key),token,403)
+        for params in ({}, dict(id="../images/bloom.jpg"), dict(id="0"*64),
+                       dict(id=key,path="bloom.jpg"), dict(id=key,original=True)):
+            self.post("media-source",params,editor,400)
+        self.post("media-source",dict(id=key),editor,403,headers={"Origin":"https://example.invalid"})
+        preview = self.post("media-file",dict(id=key),editor,mime="image/webp")
+        self.assertNotEqual(sha256(preview).hexdigest(),key)
+        for path,mime in (("images/bloom.jpg","image/jpeg"), ("images/tidai.jpg","image/jpeg"),
+                          ("images/zhutu.png","image/png"), ("team-assets/hero.webp","image/webp")):
+            data = (SITE/"public"/path).read_bytes()
+            query = dict(id=sha256(data).hexdigest())
+            self.assertEqual(self.post("media-source",query,editor,mime=mime),data)
+        self.assertFalse(self.live.exists())
+        self.assertFalse((self.root/"pages"/"images").exists())
+
+    def test_edit_source_follows_replacement_and_restore(self):
+        self.start()
+        key = self.img("hero.webp")["id"]
+        original = (SITE/"public/team-assets/hero.webp").read_bytes()
+        raw = self.image_upload("0")
+        web = self.image_upload()
+        encoded = self.post("media-source",dict(id=web["id"]),mime="image/webp")
+        self.assertEqual(sha256(encoded).hexdigest(),web["webHash"])
+        self.post("image-replace",self.swap(key,raw))
+        snapshot = self.live.read_bytes()
+        self.assertEqual(self.post("media-source",dict(id=key),mime="image/png"),upload_png())
+        self.assertEqual(self.live.read_bytes(),snapshot)
+        self.post("image-replace",self.swap(key,web))
+        self.assertEqual(self.post("media-source",dict(id=key),mime="image/webp"),encoded)
+        for mime,data in (("image/png",upload_png()), ("image/webp",original)):
+            stamp = self.post("image-info",dict(id=key))["stamp"]
+            self.post("image-restore",dict(id=key,stamp=stamp))
+            self.assertEqual(self.post("media-source",dict(id=key),mime=mime),data)
 
     def test_replacement_publish_versions_and_recovery(self):
         proc = self.start()
