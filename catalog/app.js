@@ -887,6 +887,16 @@ async function load(){
   el.onkeydown=e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT')go(parseInt(e.target.value)||1)}
  }
  init11();init12();reset('world');$('body').hidden=false;$('loading').hidden=true
+ if(parent!==window&&location.origin!=='null'){
+  window.addEventListener('message',e=>{
+   if(e.source!==parent||e.origin!==location.origin||e.data?.type!=='atlas:open-record')return
+   // Look up the full collection, including records outside the default selection.
+   const record=byid.get(e.data.id)
+   if(record)detail(record)
+   else $('modal').close()
+  })
+  parent.postMessage('atlas:catalogue-ready',location.origin)
+ }
 }
 // Keep scientific records and exports in their original language. The core
 // navigation and filters are also available from the English website.

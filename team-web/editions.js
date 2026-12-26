@@ -224,11 +224,12 @@ const siteEditions=(()=>{
    const key=routeKey()
    const update=JSON.stringify(pages[key])!==JSON.stringify(data.pages[key])
    pages=data.pages
+   if(view==='find')siteSearch.refresh()
    if(update)apply()
    photos(data.assets||{})
   }catch{
    // The original pages remain usable if the optional snapshot is unavailable.
   }finally{loading=false}
  }
- return {refresh,photos,direct:id=>active.has(id)?assetURL(active.get(id)):null,search:()=>count('search')}
+ return {refresh,photos,published:()=>pages,direct:id=>active.has(id)?assetURL(active.get(id)):null,search:()=>count('search')}
 })()

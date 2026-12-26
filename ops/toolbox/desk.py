@@ -12,6 +12,7 @@ from urllib.parse import unquote
 import publish as p
 import management as m
 import media
+import research
 import replacements as images
 import single_html
 import traffic
@@ -71,7 +72,7 @@ class Desk(Local):
         folder = Path(__file__).resolve().parent
         page = (folder / "desk.html").read_text(encoding="utf-8")
         for name in ("desk.css","media.css","crop.css","editor.css","codec.js","crop.js",
-                     "editor.js","media.js","traffic.js","html-import.js","desk.js"):
+                     "editor.js","media.js","traffic.js","html-import.js","research.css","research.js","desk.js"):
             page = page.replace("__"+name+"__", (folder / name).read_text(encoding="utf-8"))
         self.reply(200, page.replace("__NONCE__", nonce).encode(), MIME[".html"],
                    CSP + f"script-src 'nonce-{nonce}'; connect-src 'self'; img-src 'self' blob:")
@@ -95,6 +96,7 @@ class Desk(Local):
             content_type, limit = {"stage": ("application/zip",p.MAX_ARCHIVE),
                                    "html-inspect": ("text/html",single_html.MAX_HTML),
                                    "html-stage": ("text/html",single_html.MAX_HTML),
+                                   "research-import": ("application/octet-stream",research.MAX_IMPORT),
                                    "media-upload": ("application/octet-stream",media.MAX_UPLOAD)}.get(name,("application/json",256*1024))
             p.require(self.headers.get_all("Content-Type") == [content_type] and
                       len(self.headers.get_all("Content-Length", [])) == 1 and not self.headers.get("Transfer-Encoding"),
@@ -105,6 +107,10 @@ class Desk(Local):
             p.require(len(raw) == size, "传输中断")
             params = p.decode(raw) if content_type=="application/json" else {}
             p.require(isinstance(params, dict), "参数错误")
+            if name=="research-import":
+                rev = self.headers.get_all("X-Research-Revision", [])
+                p.require(len(rev)==1 and rev[0].isdigit() and len(rev[0])<=16, "请刷新后重新导入")
+                params = {"revision":int(rev[0])}
             if name=="html-inspect":
                 return self.reply(200,p.encode(single_html.describe(raw)))
             if name=="html-stage":
@@ -157,6 +163,14 @@ class Desk(Local):
             return item
         if name in ("save","restore","discard","submit","return","approve","publish"):
             return m.edit(root,who,name,params)
+        if name.startswith("research-"):
+            p.require(who["role"]=="owner", "仅限本人操作")
+            result = research.handle(root,name,params,raw)
+            actions = {"research-import":"暂存科研资料","research-discard":"放弃科研草稿",
+                       "research-publish":"发布科研资料","research-rollback":"回退科研资料"}
+            if name in actions:
+                m.log(root,who,actions[name],"v"+str(result["revision"]))
+            return result
         if name=="media":
             return dict(items=images.catalog(m.private(root)))
         if name=="media-source":

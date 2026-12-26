@@ -17,11 +17,10 @@ function publicTools(data){
  })
 }
 
-function toolResults(){
- const term=normName(query.trim())
+function toolResults(terms){
  return publishedTools.filter(({slug,title,description})=>
-  normName([slug,title.zh,title.en,description.zh,description.en,'在线工具 Online tools'].join(' ')).includes(term)
- ).map(({slug,title})=>`<a class="split" href="${toolURL(slug)}"><b>${toolText(title)}</b><small>${c('在线工具','Online tools')}</small></a>`).join('')
+  terms.every(term=>normName([slug,title.zh,title.en,description.zh,description.en,'在线工具 Online tools'].join(' ')).includes(term))
+ ).map(({slug,title})=>`<a class="split" href="${toolURL(slug)}"><b>${toolText(title)}</b><small>${c('在线工具','Online tools')}</small></a>`)
 }
 
 function showTools(){
@@ -50,7 +49,7 @@ async function refreshTools(){
   if(JSON.stringify(next)===JSON.stringify(publishedTools))return
   publishedTools=next
   showTools()
-  if(view==='find'&&el('matches'))el('matches').innerHTML=results()
+  if(view==='find'&&el('matches'))siteSearch.refresh()
  }catch{
   // Keep existing content usable when the optional registry is unavailable.
  }finally{loadingTools=false}

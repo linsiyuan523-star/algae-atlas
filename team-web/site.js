@@ -57,7 +57,7 @@ const equipment=[
 ]
 
 
-const navteam=['团队概况','Team'],navlearn=['实验学习','Lab learning'],navcol=['合作与联系','Collaboration'],navres=['研究方向','Research'],navfocus=['研究专题','Research in focus'],navsearch=['站内搜索','Search'],navorigin=['图片来源','Image credits']
+const navteam=['团队概况','Team'],navlearn=['实验学习','Lab learning'],navcol=['合作与联系','Collaboration'],navres=['研究方向','Research'],navfocus=['研究专题','Research in focus'],navsearch=['全站搜索','Search'],navorigin=['图片来源','Image credits']
 const sectionTitle=(pair,tag,extra='')=>`<div class="split title"><div class="line"><h2>${t(pair)}</h2>${lang?'':`<span class="enTag">${tag}</span>`}</div>${extra}</div>`
 const btn=(target,txt,cls='')=>`<button data-open="${target}" class="${cls}">${txt}</button>`
 const langButton=()=>`<button class="lang" data-action="lang" aria-label="${choose("Switch to English","切换至中文")}">${icon('globe')}${choose('EN','中文')}</button>`
@@ -118,16 +118,11 @@ const resultIndex=()=>[
 ...Object.keys(research).map(k=>[k,research[k].name,[...research[k].intro,...research[k].points.flat()].join(" "),k==="feeds"?t(navresources):t(navres)]),
 ...equipment.map(x=>[x[0],x[1],[...x.slice(2).flat(),...lab[x[0]].signal,lab[x[0]].aliases||'',...lab[x[0]].principle].join(' '),t(navlearn)])
 ]
-function results(){
-const matched=resultIndex().filter(x=>normName(x.flat().join(' ')).includes(normName(query.trim())))
-const pages=matched.map(([k,name,kw,cat])=>btn(k,`<b>${t(name)}</b><small>${cat}</small>`,'split')).join('')
-return pages+toolResults()||`<p>${choose('没有匹配的条目。可试试“硅藻”“桡足类”或“荧光”。','No matches. Try “diatom”, “copepods” or “fluorescence”.')}</p>`
-}
 function panel(k){
 const back=choose('返回','Back'),info=choose('团队信息','About the team')
 if(k.startsWith('image_')){
 const id=k.slice(6)
 return [t(media[id][0]),`<img alt="${t(media[id][0])}" src="${getImg(id)}"><div class="split">${credit(id)}${previous?`<button class="btn" data-action="back">${back}</button>`:''}</div>`]}
-if(k==='find')return[t(navsearch),`<div class="searchbox"><input type="search" id="keywords" placeholder="${choose('搜索研究方向、藻类或仪器名称','Search topics, algae or instruments')}" value="${safe(query)}" aria-label="${t(navsearch)}" autocomplete="off">${icon('search')}</div><div class="searchresults" id="matches" aria-live="polite">${results()}</div>`]
+if(k==='find')return[t(navsearch),`<div class="searchbox"><input type="search" id="keywords" maxlength="160" placeholder="${choose('搜索物种、学名、编号、地区、网页或工具','Find species, identifiers, places, pages or tools')}" value="${safe(query)}" aria-label="${t(navsearch)}" autocomplete="off">${icon('search')}</div><div class="searchresults rsResults" tabindex="-1" id="matches" aria-live="polite">${siteSearch.render()}</div>`]
 if(k==='credits')return[t(navorigin),`<p>${choose('首页微藻研究配图为团队拍摄的卵囊藻光镜照片。团队标志以该照片为参考生成，仅用于网站标识。GDOU-406 显微照片取自原始描述，培养瓶照片来自 CSIRO。其他外部影像只作示意。','The microalgae card on the homepage shows the team’s own light micrograph of Oocystis sp. The website emblem is an illustration generated from that photograph. GDOU-406 micrographs are from its original description. Culture flasks are from CSIRO. Other external images are illustrative.')}</p><p>${choose('图片经缩放与 WebP 转码，部分随版面裁切。松藻与海藻林图片取自此前的海藻拼图，曾经缩放与锐化。所有署名相同方式共享的照片沿用各自的原许可。','Images were resized, converted to WebP and cropped where needed. The Codium and kelp images were extracted from a resized and sharpened collage. ShareAlike images retain their respective licences.')}</p><div class="credits">${Object.keys(media).map(id=>`<div class="entry"><button class="thumb" data-photo="${id}" aria-label="${t(media[id][0])}" ${photo(id)}></button>${credit(id)}</div>`).join('')}</div><div class="credit">Noto Serif CJK SC · © 2017–2024 Adobe · ${ext('https://openfontlicense.org/open-font-license-official-text/','SIL OFL 1.1')}</div>`]
 }

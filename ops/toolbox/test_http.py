@@ -115,6 +115,38 @@ def check_public_pages(store, get):
     print("Published text, image access, withdrawal, fallback and page events passed.")
 
 
+def check_research(store, get):
+    import gzip
+    path = "/toolbox/research"
+    def snapshot():
+        return json.loads(get(path))
+    index = json.loads(gzip.decompress(get("/team-web/research-index.json.gz")))
+    assert len(index["records"]) > 26000 and index["links"]
+    assert "zh/feeds" in json.loads(get("/team-web/search-pages.json"))
+    assert not snapshot()["records"]
+    live = store / "research/live.json"
+    live.parent.mkdir()
+    record = dict(id="custom:added",title="新增",latin="",group="",region="",aliases="",summary="",source="公开")
+    link = dict(source="说明",relation="关联", **{"from":"custom:added", "to":"strains:chluse"})
+    data = dict(schema=1,revision=1,records=[record],links=[link])
+    live.write_bytes(p.encode(dict(data, private="ignored")))
+    assert snapshot()==data
+    live.write_bytes(p.encode(dict(data,records=[dict(record,private="ignored")])))
+    assert not snapshot()["records"]
+    live.write_bytes(b"invalid")
+    assert not snapshot()["records"]
+    draft = store / ".desk/research-private.json"
+    draft.parent.mkdir(exist_ok=True)
+    draft.write_bytes(p.encode(data))
+    live.unlink()
+    live.symlink_to(draft)
+    assert not snapshot()["records"]
+    get(path+"/live.json",404)
+    get(path+"/research.sqlite3",404)
+    get(path,405,method="POST")
+    print("Research index, approved snapshot and draft isolation passed.")
+
+
 def check(base, host):
     client = build_opener(ProxyHandler({}))
 
@@ -188,6 +220,7 @@ def check(base, host):
     assert b"/zh/resources/rotifers" in get("/zh/live-feeds")
     print("Next publication, isolation, upgrade, rollback, withdrawal and fallback passed.")
     check_public_pages(store, get)
+    check_research(store, get)
 
 
 if __name__ == "__main__":

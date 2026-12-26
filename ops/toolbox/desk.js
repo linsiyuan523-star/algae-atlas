@@ -129,6 +129,7 @@ const web=(path,label='官网 ↗')=>`<a target="_blank" rel="noreferrer" href="
 const menu=[
  ['home','网站概览','M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z'],
  ['pages','页面管理','M5 2h10l4 4v16H5z M14 2v6h5 M8 12h8 M8 16h6'],
+ ['research','科研数据库','M4 6a8 3 0 0 0 16 0 8 3 0 0 0-16 0v12a8 3 0 0 0 16 0V6 M4 12a8 3 0 0 0 16 0'],
  ['media','图片管理','M3 4h18v16H3z M3 17l6-6 4 4 3-3 5 5 M16 8h.1'],
  ['tools','工具发布','M12 16V3m-5 5 5-5 5 5M4 14v6h16v-6'],
  ['traffic','访问统计','M3 21h18M6 17V9m6 8V3m6 14v-5'],
@@ -143,13 +144,14 @@ function alertBar(s='',ok=false){
  if(s&&!ok&&$('popup').open)window.alert(s)
 }
 async function request(name,data={},options={}){
- const photo=name==='media-upload'
- const headers={'Content-Type':photo?'application/octet-stream':'application/json','X-Tool-Key':key||''}
+ const photo=name==='media-upload',batch=name==='research-import'
+ const headers={'Content-Type':photo||batch?'application/octet-stream':'application/json','X-Tool-Key':key||''}
+ if(batch)headers['X-Research-Revision']=String(options.revision)
  if(photo){
   headers['X-File-Name']=encodeURIComponent(data.name)
   headers['X-Compress']=options.compress===false?'0':'1'
  }
- const r=await fetch('/api/'+name,{method:'POST',cache:'no-store',redirect:'error',headers,body:photo?data:JSON.stringify(data)})
+ const r=await fetch('/api/'+name,{method:'POST',cache:'no-store',redirect:'error',headers,body:photo||batch?data:JSON.stringify(data)})
  if((name==='media-file'||name==='media-source')&&r.ok)return r.blob()
  const output=await r.json()
  if(!r.ok)throw new Error(output.error||'操作失败')
@@ -167,7 +169,7 @@ function visit(dest,arg){
  $('heading').textContent=menu.find(r=>r[0]===dest)[1];$('context').replaceChildren()
  const main=document.createElement('div');box.replaceChildren(main);window.scrollTo(0,0)
  const renderer={home:overview,pages:arg?editPage:pageIndex,traffic:n=>mountTraffic(n,request),media:n=>mountMedia(n,request,editAccess,null),
- tools:mountTools,members:memberScreen,activity:activityScreen}[dest]
+ tools:mountTools,research:researchPanel,members:memberScreen,activity:activityScreen}[dest]
  run(()=>renderer(main,arg,serial))()
 }
 function events(items){
@@ -193,7 +195,7 @@ async function overview(main,arg,seq){
  ${card('tools','已上线工具',num(o.tools.length),esc(o.tools[0]?.title.zh||'尚未发布'))}</section>
  <div class="twocol"><section class="panel"><div class="line"><h2>近七天浏览量</h2><button class="flat" data-to="traffic">查看统计 →</button></div>
  ${r?.files?`<p class="hint">合计 ${num(r.views)} 次浏览 · ${num(r.ips)} 个去重 IP　横线表示缺少日志</p><div class="graph">${r.daily.map(d=>`<div>${d.covered?num(d.views):'—'}<i style="height:${Math.max(1,d.views/max*114)}px"></i><small>${d.date.slice(5).replace('-','/')}</small></div>`).join('')}</div>`:'<p class="hint">未读取到日志，请在访问统计查看详情。</p>'}</section>
- <section class="panel"><div class="line"><h2>数据库</h2>${badge('只读')}</div>${o.catalogues.map(d=>`<div class="line listRow" title="${esc(d.version)}">${web(d.path,esc(d.title)+' ↗')}<span>${num(d.count)} 条</span></div>`).join('')}</section></div>
+ <section class="panel"><div class="line"><h2>数据库</h2>${owner?'<button class="flat" data-to="research">科研资料与关联 →</button>':badge('只读')}</div>${o.catalogues.map(d=>`<div class="line listRow" title="${esc(d.version)}">${web(d.path,esc(d.title)+' ↗')}<span>${num(d.count)} 条</span></div>`).join('')}</section></div>
  <div class="twocol"><section class="panel"><div class="line"><h2>近期操作</h2><button class="flat" data-to="activity">全部记录 →</button></div>${events(o.events)}</section>
  <section class="panel"><h2>服务器资源</h2><p class="hint">${o.cpus||'—'} 核 · 1 分钟平均负载 ${o.load??'—'}</p>${meter('内存',o.memory)}${meter('系统盘',o.disk)}<small>官网版本　${esc(o.release||'本地测试')}</small></section></div>`
  for(const b of main.querySelectorAll('[data-to]'))b.onclick=()=>visit(b.dataset.to)
@@ -347,7 +349,7 @@ async function memberScreen(main){
  </tbody></table>
  <form id="memberForm" class="padded"><input required maxlength="30" placeholder="成员名称" aria-label="成员名称">${select('editor')}<button>预设成员</button></form></section>
  <section class="panel"><h2>角色范围</h2>
- <table class="padded"><tbody>${[['管理员','发布及回退页面和工具，替换官网图片，管理图库、成员、统计与操作记录'],['编辑','编辑页面、上传和整理图片、提交审核，不能发布'],['审核','查看页面与图片，审核或退回草稿，不能发布'],['只读','查看已上线的页面内容，不可读取草稿和私有图库']].map(([name,info])=>`<tr><td><b>${name}</b></td><td>${info}</td></tr>`).join('')}</tbody></table>
+ <table class="padded"><tbody>${[['管理员','发布及回退页面和工具，替换官网图片，导入及审核科研资料，管理图库、成员、统计与操作记录'],['编辑','编辑页面、上传和整理图片、提交审核，不能发布'],['审核','查看页面与图片，审核或退回草稿，不能发布'],['只读','查看已上线的页面内容，不可读取草稿和私有图库']].map(([name,info])=>`<tr><td><b>${name}</b></td><td>${info}</td></tr>`).join('')}</tbody></table>
  <small>请勿转发个人启动器的登录链接或 SSH 私钥。预设成员不会创建服务器账号。</small></section>`
  $('memberForm').onsubmit=run(async e=>{
   e.preventDefault()
