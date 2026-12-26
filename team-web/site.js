@@ -20,7 +20,7 @@ const logo=`<svg class="logo" viewBox="0 0 90 90" aria-hidden="true"><g fill="cu
 const brand=()=>`<a class="brand" href="${linkPath('home')}" data-open="home">${logo}<span><b>${choose('广东海洋大学藻类团队','Algae Research Team')}</b><small>Guangdong Ocean University</small></span></a>`
 const media={
 oocystis:[['卵囊藻（Oocystis sp.）光镜照片','Oocystis sp. under the light microscope'],'广东海洋大学藻类团队','team',''],
-hero:[['藻类显微形态拼图','Algal forms under the microscope'],'广东海洋大学藻类团队网站 · sycszy.icu','site','https://sycszy.icu/zh/about#image-credits'],
+hero:[['藻类显微形态拼图','Algal forms under the microscope'],'广东海洋大学藻类团队网站 · sycszy.icu','site',''],
 diatoms:[['显微镜下的硅藻','Diatoms under the microscope'],'Prof. Gordon T. Taylor / NOAA Corps Collection','PD','Diatoms_through_the_microscope.jpg'],
 weed:[['蒙特雷湾水族馆的海藻林','Kelp forest at Monterey Bay Aquarium'],'Daderot','CC0','Kelp_Forest_-_MBA_-_DSC06954.JPG'],
 micro:[['微藻培养物','Microalgal culture'],'Tony Rees / CSIRO','CC BY 3.0','CSIRO_ScienceImage_7234_microalgal_cultures.jpg'],
@@ -33,8 +33,9 @@ const licenses={'CC BY-SA 3.0':'licenses/by-sa/3.0/','CC BY 3.0':'licenses/by/3.
 const ext=(url,label)=>`<a href="${safe(url)}" target="_blank" rel="noopener noreferrer">${label}</a>`
 function credit(id){
 const [txt,author,lic,file]=media[id], src=lic==='site'||file.startsWith('https:')?file:'https://commons.wikimedia.org/wiki/File:'+file
+if(lic==='site')return `<div class="credit">${t(txt)} · ${choose(author,'Algae Research Team website · sycszy.icu')}</div>`
 if(lic==='team')return `<div class="credit">${t(txt)} · © ${choose(author,'Algae Research Team, Guangdong Ocean University')}</div>`
-return `<div class="credit">${ext(src,t(txt))} · ${safe(author).replace('www.mikro-foto.de',ext('https://www.mikro-foto.de','www.mikro-foto.de'))} · ${lic==='site'?choose('团队网站主题图','Team website artwork'):lic==='PD'?choose('公有领域','Public domain'):ext('https://creativecommons.org/'+licenses[lic],lic)}</div>`}
+return `<div class="credit">${ext(src,t(txt))} · ${safe(author).replace('www.mikro-foto.de',ext('https://www.mikro-foto.de','www.mikro-foto.de'))} · ${lic==='PD'?choose('公有领域','Public domain'):ext('https://creativecommons.org/'+licenses[lic],lic)}</div>`}
 const plates=[
 {img:'hero',title:[['立足南海，','探索藻类科学'],['Exploring algal life','in the South China Sea']],desc:['从单细胞微藻到大型海藻，我们研究藻类的生长与营养代谢，探索藻类在水产养殖与近岸生态中的作用。','We study how algae grow, acquire nutrients and support aquaculture and coastal ecosystems, from microscopic cells to seaweeds.'],cap:['藻类显微世界','Algal diversity'],target:'team',btn:['认识团队','Meet the team']},
 {img:'diatoms',title:[['显微镜下的','微藻世界'],['Microalgae','in focus']],desc:['光照与营养供给如何影响细胞生长？从观察藻株形态开始，了解微藻的培养、代谢与应用。','How do light and nutrients influence growth? Explore the connections between cellular form, metabolism and microalgal cultivation.'],cap:['显微镜下的硅藻','Diatoms under the microscope'],target:'micro',btn:['微藻研究','Microalgae']},
@@ -94,7 +95,6 @@ return `<div class="focusText">${sectionTitle(navfocus,'Research focus')}
 <div class="tabs flex" role="group" aria-label="${t(navfocus)}">${['feeds','bloom'].map((k,i)=>`<button aria-pressed="${i===feature}" data-tab="${i}">${t(research[k].name)}</button>`).join('')}</div>
 <div aria-live="polite"><h3>${t(r.question)}</h3><p>${t(r.intro)}</p>${btn(id,choose('查看研究问题','Explore research questions'),'link')}</div></div>
 <button class="focal" data-photo="${id}" aria-label="${t(media[id][0])}">${feature?'':'<span class="scope"></span>'}<span class="fx ${feature?'map':'cope'}" ${photo(id)}></span><span class="photoLabel">${t(media[id][0])}${icon('expand')}</span></button>`}
-const outside=(slug,label)=>ext('https://sycszy.icu/'+choose('zh','en')+'/'+slug,label)
 const homeHTML=(shell=false)=>`<a class="skip" href="#home">${choose('跳到正文','Skip to content')}</a>
 ${heading()}
 <main id="home" tabindex="-1">
@@ -108,7 +108,7 @@ ${shell?"":`<section class="hero" data-slide="${slide}" id="slides" aria-label="
 <section id="collab" class="split wrap cooperate"><div><h2>${t(navcol)}</h2><p>${choose('欢迎就藻类的开发利用、生物饵料、近岸藻华调查和培养自动化开展学术交流。','We welcome enquiries about algal resources, live feeds, coastal blooms and automated cultivation.')}</p></div>${btn('collab',choose('了解合作方向','Explore collaboration'),'btn dark')}</section>`}
 </main>
 <footer><div class="wrap">
-<div class="split">${brand()}<div class="ftlinks flex">${btn('team',t(navteam))}<a href="/${choose('zh','en')}/outputs">${choose('科研成果','Research outputs')}</a><a href="/${choose('zh','en')}/news">${choose('团队动态','News')}</a>${btn('credits',t(navorigin))}${btn('privacy',choose('隐私说明','Privacy'))}</div></div>
+<div class="split">${brand()}<div class="ftlinks flex">${btn('team',t(navteam))}${btn('resources',t(navresources))}${btn('learning',t(navlearn))}${btn('credits',t(navorigin))}${btn('privacy',choose('隐私说明','Privacy'))}</div></div>
 <div class="footline split"><div class="flex"><span>© 2026 ${choose('广东海洋大学藻类团队','Algae Research Team, Guangdong Ocean University')}</span>${ext('https://beian.miit.gov.cn/','粤ICP备2026098454号')}</div><a class="top flex" href="#top">${choose('返回顶部','Back to top')}${icon('up')}</a></div>
 </div></footer>`
 const rows=items=>`<dl class="detailrows">${items.map(([name,v])=>`<div><dt>${name}</dt><dd>${v}</dd></div>`).join('')}</dl>`

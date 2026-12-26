@@ -6,7 +6,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
-- Added the bilingual desktop website, team resource collection and interactive laboratory lessons, including 12 instrument simulations and 120 practice questions. Existing mobile entry pages and published details remain available.
+- Added the bilingual website, team resource collection and interactive laboratory lessons, including 12 instrument simulations and 120 practice questions. All devices now use the same site. Retired public pages and news links redirect to the new sections. The public sitemap and IndexNow only list the new pages.
 - Featured the team's own light micrograph of *Oocystis* sp. on the homepage, with attribution and a full-field view in image credits.
 
 ### Fixed
