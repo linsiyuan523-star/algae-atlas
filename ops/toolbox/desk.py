@@ -12,6 +12,7 @@ from urllib.parse import unquote
 import publish as p
 import management as m
 import media
+import replacements as images
 import traffic
 
 HOST = "127.0.0.1"
@@ -104,7 +105,8 @@ class Desk(Local):
                 # Only the SSH operator is allowed to read aggregate traffic reports.
                 return self.reply(200, p.encode(traffic.report(self.server.logs,params)))
             if name=="media-file":
-                data, mime = media.read(m.private(root),params.get("id"),params.get("thumb") is True)
+                reader = media.read if params.get("original") is True else images.read
+                data, mime = reader(m.private(root),params.get("id"),params.get("thumb") is True)
                 with m.LOCK:
                     if who != m.identify(self.server,key):
                         return self.denied()
@@ -142,11 +144,19 @@ class Desk(Local):
         if name in ("save","restore","discard","submit","return","approve","publish"):
             return m.edit(root,who,name,params)
         if name=="media":
-            return dict(items=media.catalog(m.private(root)))
+            return dict(items=images.catalog(m.private(root)))
+        if name=="image-info":
+            return m.image_info(root,params.get("id"))
+        if name in ("image-replace","image-restore"):
+            return m.change_image(root,who,name,params)
         if name in ("media-upload","media-update"):
             if name=="media-upload":
-                data = media.upload(m.private(root),raw,unquote(self.headers.get("X-File-Name",""),errors="strict"))
+                mode = self.headers.get_all("X-Compress", ["1"])
+                p.require(mode in (["0"], ["1"]), "压缩设置无效")
+                name_on_disk = unquote(self.headers.get("X-File-Name",""),errors="strict")
+                data = media.upload(m.private(root),raw,name_on_disk,compress=mode==["1"])
             else:
+                images.check_update(m.private(root),params)
                 key = params.get("id")
                 if params.get("archived") or not params.get("approved",True) or "credit" in params or "title" in params:
                     for item in m.pages(root):

@@ -1,4 +1,4 @@
-const dialog=el('modal'),root=el('site'),getImg=k=>getComputedStyle(document.documentElement).getPropertyValue('--img-'+k).trim().slice(5,-2)
+const dialog=el('modal'),root=el('site'),getImg=k=>siteEditions.direct(k)||getComputedStyle(document.documentElement).getPropertyValue('--img-'+k).trim().slice(5,-2)
 const setMenu=(on,key='')=>document.querySelectorAll('.drop>[data-action=dropdown]').forEach(trigger=>{
  const id=trigger.getAttribute('aria-controls'),visible=on&&id===key
  el(id).hidden=!visible;trigger.setAttribute('aria-expanded',String(visible))
@@ -73,6 +73,7 @@ function show(k){
  let body=p[1]
  if(big)body=body.replace('<img ','<div class="zoomBox"><img draggable="false" ').replace('><div class="split">','></div><div class="split">')
  dialog.innerHTML=`<div class="modalbar split"><span id="modalTitle">${p[0]}</span><div class="flex">${tools}<button data-action="lang" class="lang">${c('EN','中文')}</button><button class="round" aria-label="${c('关闭','Close')}" data-action="close">${icon('close')}</button></div></div><div class="modalbody">${body}</div>`
+ if(big)siteEditions.photos()
  if(!dialog.open)dialog.showModal()
  dialog.scrollTop=0
  if(k==='find'){refreshTools();el('keywords').focus();el('keywords').setSelectionRange(query.length,query.length)}
@@ -119,9 +120,9 @@ document.addEventListener('click',async e=>{
  }
  if(h==='#home'||h==='#top'){e.preventDefault();window.scrollTo({top:0,behavior:'smooth'});focusOn(h==='#top'?'header .brand':'main');return}
  if(d.step){
-  slide=(slide+Number(d.step)+plates.length)%plates.length;el('slides').dataset.slide=slide;el('slides').innerHTML=heroMarkup()
+  slide=(slide+Number(d.step)+plates.length)%plates.length;el('slides').dataset.slide=slide;el('slides').innerHTML=heroMarkup();siteEditions.photos()
   $('.hero-info').classList.add('appear');focusOn('[data-step="'+d.step+'"]');return}
- if(d.tab!=null){feature=+d.tab;el('focus-content').innerHTML=focusBody();$('.focal').classList.add('appear');focusOn('[data-tab][aria-pressed=true]');return}
+ if(d.tab!=null){feature=+d.tab;el('focus-content').innerHTML=focusBody();siteEditions.photos();$('.focal').classList.add('appear');focusOn('[data-tab][aria-pressed=true]');return}
  if(d.labtype!=null){labType=+d.labtype;el('courses').innerHTML=courseList();focusOn('[data-labtype][aria-pressed=true]');return}
  if(d.mark!=null){
   opened=getOpen();const n=+d.mark

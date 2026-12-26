@@ -9,10 +9,12 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 from urllib.parse import quote, urlsplit
 import zlib
 
 import publish as p
+import management as m
 
 TOOLBOX = Path(__file__).resolve().parent
 SITE = TOOLBOX.parents[1]
@@ -82,7 +84,7 @@ class ManagementAPI(unittest.TestCase):
             if status is None:
                 return response.status
             self.assertEqual(response.status, status, action)
-            if response.getheader("Content-Type") == "image/webp":
+            if response.getheader("Content-Type").startswith("image/"):
                 return raw
             result = json.loads(raw)
             if status != 200:
@@ -139,7 +141,8 @@ class ManagementAPI(unittest.TestCase):
         self.assertTrue(self.post("me")["team"])
         for role in ("viewer", "editor", "reviewer"):
             token = self.grant(role)
-            for endpoint in ("member", "members", "overview", "activity", "traffic", "status",
+            for endpoint in ("image-info", "image-replace", "image-restore",
+                             "member", "members", "overview", "activity", "traffic", "status",
                              "stage", "activate", "disable", "rollback", "publish", "discard"):
                 self.post(endpoint, {"role": "owner"}, token, 403)
         old = self.member("editor")
@@ -281,6 +284,122 @@ class ManagementAPI(unittest.TestCase):
         restored = self.step(removed, "restore", version=1)
         self.assertEqual(restored["draft"]["note"]["image"], key)
         self.assertEqual(json.loads(self.live.read_bytes())["pages"], {})
+
+    def image_upload(self, mode="1", status=200):
+        return self.post("media-upload", upload_png(), headers={
+            "X-File-Name":"new.png","Content-Type":"application/octet-stream","X-Compress":mode
+        }, status=status)
+
+    def img(self, name):
+        return next(i for i in self.post("media")["items"] if i["name"]==name)
+
+    def swap(self, target, photo, **other):
+        info = self.post("image-info", {"id":target})
+        args = dict(id=target,stamp=info["stamp"],replacement=photo["id"],
+                    title="新图说明",credit="新图出处",approved=True)
+        return dict(args,**other)
+
+    def test_replacement_publish_versions_and_recovery(self):
+        proc = self.start()
+        target = self.img("hero.webp")["id"]
+        info = self.post("image-info",dict(id=target))
+        self.assertEqual(len(info["pages"]),8)
+        self.assertEqual(len(self.post("image-info",dict(id=self.img("oocystis-mark.webp")["id"]))["pages"]),72)
+        self.assertFalse(info["history"])
+        self.image_upload("true",400)
+        first, second = self.image_upload("0"), self.image_upload()
+        self.assertFalse(first["compressed"])
+        self.assertEqual(self.post("media-file",dict(id=first["id"])),upload_png())
+        args = self.swap(target,first)
+        for invalid in [dict(approved=False),dict(credit=" "),dict(title="<x>"),dict(stamp=""),
+                        dict(replacement=target),dict(replacement="../outside")]:
+            self.post("image-replace",dict(args,**invalid),status=400)
+        self.assertFalse(self.live.exists())
+        with ThreadPoolExecutor(2) as executor:
+            results = executor.map(lambda _: self.post("image-replace",args,status=None),[0,1])
+            self.assertEqual(sorted(results), [200,400])
+        view = json.loads(self.live.read_bytes())
+        url = "team-assets/hero.webp"
+        self.assertEqual(view["assets"], {url: dict(image=sha256(upload_png()).hexdigest(),
+                                                    title="新图说明",credit="新图出处")})
+        self.assertNotIn("new.png",self.live.read_text())
+        self.assertEqual(self.post("media-file",dict(id=target)),upload_png())
+        self.assertEqual(self.img("new.png")["id"],target)
+        self.post("media-update",dict(id=target,revision=0,archived=True),status=400)
+        self.post("media-update",dict(id=first["id"],revision=1,archived=True),status=400)
+        self.post("image-replace",self.swap(target,second))
+        self.assertEqual(json.loads(self.live.read_bytes())["assets"][url]["image"],second["webHash"])
+        self.stop(proc)
+        self.start()
+        recent = self.post("image-info",dict(id=target))
+        self.assertEqual([i["name"] for i in recent["history"]],["new.png","hero.webp"])
+        self.post("image-restore",dict(id=target,stamp=recent["stamp"]))
+        self.assertEqual(json.loads(self.live.read_bytes()),view)
+        self.post("image-restore",dict(id=target,stamp=recent["stamp"]),status=400)
+        reset = self.post("image-info",dict(id=target))
+        self.post("image-restore",dict(id=target,stamp=reset["stamp"]))
+        self.assertEqual(json.loads(self.live.read_bytes()),{"schema":1,"pages":{}})
+        self.assertEqual(self.img("hero.webp")["id"],target)
+        self.post("image-replace",args,status=400)
+
+    def test_replacement_private_and_public_notes(self):
+        self.start()
+        orig = self.image_upload()
+        key = orig["id"]
+        raw = self.image_upload("0")
+        unused = self.img("bloom.jpg")["id"]
+        self.assertFalse(self.post("image-replace",self.swap(unused,raw))["pages"])
+        self.assertFalse(self.live.exists())
+        self.post("media-update",dict(id=key,revision=1,approved=True,credit="旧图出处"))
+        old = self.swap(key,raw)
+        for page in ("zh/team","en/feeds"):
+            item = self.post("page", dict(key=page))
+            note = dict(title="图文",body="保留正文",image=key,alt="原说明 "+page)
+            draft = self.step(item,"save",content=dict(edits=[],note=note))
+            self.assertTrue(self.post("image-info",dict(id=key))["blocked"])
+            self.post("image-replace",self.swap(key,raw),status=400)
+            self.step(draft,"publish",confirmed=True)
+        self.post("image-replace",old,status=400)
+        before = self.live.read_bytes()
+        done = self.post("image-replace",self.swap(key,raw))
+        self.assertEqual(len(done["pages"]),2)
+        for page,row in json.loads(self.live.read_bytes())["pages"].items():
+            note = row["note"]
+            self.assertEqual((note["body"],note["credit"],note["alt"],note["image"]),
+                             ("保留正文","新图出处","新图说明",raw["webHash"]))
+            private = self.post("page",dict(key=page))
+            self.assertEqual(private["live"],private["draft"])
+            self.assertEqual(private["version"],2)
+            self.assertEqual(private["live"]["note"]["image"],key)
+        self.post("image-restore",dict(id=key,stamp=self.post("image-info",dict(id=key))["stamp"]))
+        self.assertEqual(self.live.read_bytes(),before)
+
+    def test_interrupted_replacement_finishes_on_restart(self):
+        proc = self.start()
+        target = self.img("feeds.webp")["id"]
+        raw = self.image_upload("0")
+        args = self.swap(target,raw)
+        self.stop(proc)
+        write = m.put
+
+        def interrupted(path,data):
+            if path.parent.name == "replacements":
+                raise OSError("interrupted private write")
+            write(path,data)
+
+        with patch.object(m,"put",side_effect=interrupted), self.assertRaises(OSError):
+            m.change_image(self.root,m.ADMIN,"image-replace",args)
+        pending = self.root/".desk"/"pending.json"
+        self.assertTrue(pending.exists())
+        old = self.live.read_bytes()
+        self.start()
+        info = self.post("image-info",dict(id=target))
+        self.assertTrue(info["item"]["replaced"])
+        self.assertEqual(len(info["history"]),1)
+        self.assertEqual(old,self.live.read_bytes())
+        self.assertFalse(pending.exists())
+        self.post("image-restore",dict(id=target,stamp=info["stamp"]))
+        self.assertFalse(json.loads(self.live.read_bytes()).get("assets"))
 
     def test_aggregate_logs_and_overview(self):
         self.start()

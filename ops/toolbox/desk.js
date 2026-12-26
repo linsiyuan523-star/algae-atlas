@@ -128,10 +128,13 @@ function alertBar(s='',ok=false){
  if(ok)alertBar.timer=setTimeout(()=>{n.hidden=true},4200)
  if(s&&!ok&&$('popup').open)window.alert(s)
 }
-async function request(name,data={}){
+async function request(name,data={},options={}){
  const photo=name==='media-upload'
  const headers={'Content-Type':photo?'application/octet-stream':'application/json','X-Tool-Key':key||''}
- if(photo)headers['X-File-Name']=encodeURIComponent(data.name)
+ if(photo){
+  headers['X-File-Name']=encodeURIComponent(data.name)
+  headers['X-Compress']=options.compress===false?'0':'1'
+ }
  const r=await fetch('/api/'+name,{method:'POST',cache:'no-store',redirect:'error',headers,body:photo?data:JSON.stringify(data)})
  if(name==='media-file'&&r.ok)return r.blob()
  const output=await r.json()
@@ -330,7 +333,7 @@ async function memberScreen(main){
  </tbody></table>
  <form id="memberForm" class="padded"><input required maxlength="30" placeholder="成员名称" aria-label="成员名称">${select('editor')}<button>预设成员</button></form></section>
  <section class="panel"><h2>角色范围</h2>
- <table class="padded"><tbody>${[['管理员','发布及回退页面和工具，管理图库、成员、统计与操作记录'],['编辑','编辑页面、上传和整理图片、提交审核，不能发布'],['审核','查看页面与图片，审核或退回草稿，不能发布'],['只读','查看已上线的页面内容，不可读取草稿和私有图库']].map(([name,info])=>`<tr><td><b>${name}</b></td><td>${info}</td></tr>`).join('')}</tbody></table>
+ <table class="padded"><tbody>${[['管理员','发布及回退页面和工具，替换官网图片，管理图库、成员、统计与操作记录'],['编辑','编辑页面、上传和整理图片、提交审核，不能发布'],['审核','查看页面与图片，审核或退回草稿，不能发布'],['只读','查看已上线的页面内容，不可读取草稿和私有图库']].map(([name,info])=>`<tr><td><b>${name}</b></td><td>${info}</td></tr>`).join('')}</tbody></table>
  <small>请勿转发个人启动器的登录链接或 SSH 私钥。预设成员不会创建服务器账号。</small></section>`
  $('memberForm').onsubmit=run(async e=>{
   e.preventDefault()
