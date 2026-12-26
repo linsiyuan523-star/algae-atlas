@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="light"><meta name="referrer" content="no-referrer"><title>通用饲料配方计算器 · 广东海洋大学藻类团队</title>
+<meta name="description" content="试算饲料配比、营养成分与单价，比较不同配方，并按自设目标或浮游动物体氨基酸组成优化配方。">
+<link rel="canonical" href="https://sycszy.icu/zh/tools/feed-formulator">
+<link rel="stylesheet" href="style.css"></head>
+<body>
+<header><div class="wrap mast">
+<div class="brand"><svg width="43" height="43" viewBox="0 0 44 44" fill="none"><rect x="1" y="1" width="42" height="42" rx="13" fill="#116751"/><path d="M12 29C22 29 31 20 32 11C20 11 12 16 12 29Z" fill="#bbee92"/><path d="M9 34Q16 22 27 16" stroke="#116751" stroke-width="2.7" stroke-linecap="round"/><path d="M11 33Q16 26 22 22" stroke="white" stroke-width="2.6" stroke-linecap="round"/><path d="M17 33Q23 27 29 30Q32 31 35 27" stroke="white" stroke-width="2.5" stroke-linecap="round"/></svg><div><b>饲料配方计算器</b><a id="team-return" class="back" href="/zh/live-feeds">← 返回生物饵料</a></div></div>
+<div id="nav"></div><div id="headact" class="acts"></div>
+</div></header>
+<main class="wrap" id="main"><noscript>请在浏览器中启用 JavaScript 后使用计算器。</noscript></main>
+<footer class="wrap"><div class="limits">内置价格与部分成分为教学模拟值，仅供试算。请按实际批次核对。配方仅保存在当前浏览器，请定期导出备份。</div><span>广东海洋大学藻类团队　·　饲料配方计算器 V3.0</span><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">粤ICP备2026098454号</a><span id="local"></span></footer>
+<dialog id="modal"></dialog><div id="toast" role="status"></div>
+<input type="file" id="import" accept=".json" hidden>
+<script src="ingredients.js" defer></script>
+<script src="targets.js" defer></script>
+<script src="app.js" defer></script></body></html>

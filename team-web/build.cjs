@@ -33,7 +33,7 @@ const source = [
   read('instruments.js'), read('additions.js'),
   'const moreQ='+combine('q')+',moreRefs='+combine('r')+';',
   'const summaryDB='+read('aggregate.json')+';',
-  ...['record','pages','study','walk','run','trainer','areas','ocean','sim','resources','explore','bench'].map(k => read(k+'.js'))
+  ...['record','pages','study','walk','run','trainer','areas','ocean','sim','resources','explore','bench','toolbox'].map(k => read(k+'.js'))
 ].join('\n')
 const js = source + '\n' + read('events.js')
 new vm.Script(js)

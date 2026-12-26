@@ -1,0 +1,10 @@
+{
+  "slug": "feed-formulator",
+  "version": "3.0.0",
+  "section": "feeds",
+  "title": { "zh": "通用饲料配方计算器", "en": "Feed formulation calculator" },
+  "description": {
+    "zh": "按原料配比试算营养成分和成本，比较配方，或参考四种浮游动物的氨基酸组成设定目标。支持导入本地原料库。",
+    "en": "Compare ingredient blends, nutrient profiles and costs, or use amino acid profiles from four zooplankton species as reference targets. Calculator in Chinese."
+  }
+}

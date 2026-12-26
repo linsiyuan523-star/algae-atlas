@@ -120,7 +120,8 @@ const resultIndex=()=>[
 ]
 function results(){
 const matched=resultIndex().filter(x=>normName(x.flat().join(' ')).includes(normName(query.trim())))
-return matched.length?matched.map(([k,name,kw,cat])=>btn(k,`<b>${t(name)}</b><small>${cat}</small>`,'split')).join(''):`<p>${choose('没有匹配的条目。可试试“硅藻”“桡足类”或“荧光”。','No matches. Try “diatom”, “copepods” or “fluorescence”.')}</p>`
+const pages=matched.map(([k,name,kw,cat])=>btn(k,`<b>${t(name)}</b><small>${cat}</small>`,'split')).join('')
+return pages+toolResults()||`<p>${choose('没有匹配的条目。可试试“硅藻”“桡足类”或“荧光”。','No matches. Try “diatom”, “copepods” or “fluorescence”.')}</p>`
 }
 function panel(k){
 const back=choose('返回','Back'),info=choose('团队信息','About the team')
