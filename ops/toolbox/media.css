@@ -33,10 +33,27 @@
 .mediaLibrary .mlDetails label{font-weight:600;color:#264b41}
 .mediaLibrary .mlDetails :is(input[type=text],textarea){display:block;width:100%;margin:5px 0;font-weight:400;resize:vertical}
 .mediaLibrary .mlDetails .mlConsent{display:flex;align-items:center;gap:7px;font-weight:400}
-.mediaLibrary .mlConsent input{margin:0;accent-color:#087459;width:17px;height:17px;flex-shrink:0}
+.mediaLibrary :is(.mlConsent,.mlChoice) input{margin:0;accent-color:#087459;width:17px;height:17px;flex-shrink:0}
+.mediaLibrary .mlChoice{display:flex;align-items:center;gap:7px;cursor:pointer}
+.mediaLibrary .mlSwitch{display:flex;margin-top:12px;gap:8px}
+.mediaLibrary .mlSwitch button{flex:1}
 .mediaLibrary .mlActions{margin-top:16px}
 .mediaLibrary dialog{max-width:86vw;max-height:93vh;padding:16px 24px;border:none;border-radius:14px;color:#163e36}
 .mediaLibrary dialog::backdrop{background:#0a241eb8}
 .mediaLibrary dialog img{display:block;margin:12px auto;max-width:78vw;max-height:69vh;object-fit:contain}
 .mediaLibrary dialog .mlPage{margin:0}
 .mediaLibrary dialog :is(p,b){overflow-wrap:anywhere}
+.mediaLibrary .mlSwap{width:810px;padding:20px 24px}
+.mediaLibrary .mlMode,.mediaLibrary .mlResult{font-size:13px;color:#577369;margin:8px 0 14px}
+.mediaLibrary .mlMode.mlError,.mediaLibrary .mlResult.mlError{color:#a33e27}
+.mediaLibrary .mlCompare,.mediaLibrary .mlFields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:14px 0}
+.mediaLibrary .mlCompare figure{margin:0}
+.mediaLibrary .mlCompare :is(img,.mlEmpty){width:100%;height:clamp(120px,24vh,250px);margin:6px 0;background:#eaf1ee;border-radius:8px}
+.mediaLibrary .mlEmpty{display:grid;place-items:center;color:#577369;border:1px dashed #98b7aa}
+.mediaLibrary .mlCompare figcaption{font-size:13px;color:#577369;overflow-wrap:anywhere}
+.mediaLibrary .mlScope{background:#edf7f3;border-radius:8px;padding:9px 12px}
+.mediaLibrary .mlScope summary{cursor:pointer;color:#11624f;font-weight:600}
+.mediaLibrary .mlScope p{font-size:13px;margin-top:8px;max-height:112px;overflow:auto}
+.mediaLibrary .mlFields label{font-weight:600}
+.mediaLibrary .mlFields :is(input,textarea){display:block;width:100%;margin-top:5px;font-weight:400}
+.mediaLibrary .mlSwap .mlPage:last-child{border-top:1px solid #dae4de;padding-top:14px}

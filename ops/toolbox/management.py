@@ -13,6 +13,7 @@ import time
 
 import publish as p
 import media
+import replacements as images
 
 HERE = Path(__file__).resolve().parent
 SITE = HERE.parents[1]
@@ -205,11 +206,11 @@ def clean(root, key, content, publishing=False):
         title, body = text(note.get("title"),110,True), text(note.get("body"),6000,True)
         image, alt, credit = text(note.get("image",""),64), "", ""
         if image:
-            item = media.get(private(root), image)
+            item = images.get(private(root), image)
             p.require(item["approved"] and not item["archived"] and item["credit"], "图片已归档或尚未确认公开授权")
             alt, credit = text(note.get("alt"),180,True),item["credit"]
             if publishing:
-                raw, _ = media.read(private(root), image)
+                raw, _ = images.read(private(root), image)
                 image = digest(raw)
                 p.atomic(root/"pages"/"images"/image, raw)
         note = dict(title=title,body=body,image=image,alt=alt,credit=credit)
@@ -257,6 +258,17 @@ def reconcile(root):
     if not pending.exists():
         return
     task = get(pending,None)
+    if "slot" in task:
+        # Idempotent recovery, including loss of the process after the public swap.
+        if task["projection"] is not None:
+            put(root/"pages"/"live.json", task["projection"])
+        put(images.path(private(root), task["id"]), task["slot"])
+        for key, change in task["changes"].items():
+            target = box(root, key)
+            put(target / (str(change["state"]["version"])+".json"), change["record"])
+            put(target/"state.json", change["state"])
+        pending.unlink()
+        return
     target = box(root,task["key"])
     version = task["state"]["version"]
     put(target / f"{version}.json", task["record"])
@@ -349,8 +361,112 @@ def overview(root):
             if line.split(":")[0] in ("MemTotal","MemAvailable"):
                 mem[line.split(":")[0]] = int(line.split()[1])*1024
     release = SITE/".release-sha"
-    return dict(pages=pages(root), tools=p.status(root)["tools"], images=len(media.catalog(private(root))),
+    return dict(pages=pages(root), tools=p.status(root)["tools"], images=len(images.catalog(private(root))),
                 events=activity(root,6), catalogues=catalogues(), disk=[disk.used,disk.total],
                 memory=[mem.get("MemTotal",0)-mem.get("MemAvailable",0),mem.get("MemTotal",0)],
                 cpus=os.cpu_count(),load=round(os.getloadavg()[0],2) if hasattr(os,"getloadavg") else None,
                 release=release.read_text().strip()[:12] if release.is_file() else "", time=now())
+
+
+def _image_usage(root, key):
+    folder = private(root)
+    base = media.get(folder, key)
+    slot = images.record(folder, key)
+    item = images.effective(base, slot, lambda k: media.get(folder, k))
+    asset = images.asset(key)
+    used, notes = [], {}
+    blocked = "请先取消归档" if item["archived"] else ""
+    for name in ROUTES:
+        for loc in ("zh", "en"):
+            page = loc + "/" + name
+            row = state(root, page)
+            live = (row["live"].get("note") or {}).get("image") == key
+            draft = (row["draft"].get("note") or {}).get("image") == key
+            if (live or draft) and row["status"] != "live":
+                blocked = "这张图涉及尚未发布的图文，请先处理草稿或审核。" + source(page)["path"]
+            if live:
+                notes[page] = row
+            if live or (asset and asset in images.uses(BUILT, page)):
+                entry = source(page)
+                used.append(entry["title"] + " · " + entry["path"])
+    # No client-supplied paths. Bind confirmation to the original file, every
+    # affected note revision and the current version, even after a rollback.
+    stamp = digest(p.encode([key, base["revision"], slot["revision"], used,
+                             {name: r["revision"] for name,r in notes.items()}]))
+    return dict(item=item, pages=used, stamp=stamp, blocked=blocked), base, slot, asset, notes
+
+
+def image_info(root, key):
+    info, base, slot, _, _ = _image_usage(root, key)
+    previous = []
+    for i in range(len(slot["versions"])-1, max(-1,len(slot["versions"])-31), -1):
+        version = slot["versions"][i]
+        prior = slot["versions"][i-1] if i else None
+        item = media.get(private(root),prior["file"]) if prior else base
+        previous.append(dict(name=item["name"], title=prior["title"] if prior else item["title"],
+                             updated=version["updated"]))
+    return dict(**info, history=previous)
+
+
+def change_image(root, who, action, params):
+    p.require(who["role"]=="owner" and action in ("image-replace","image-restore"), "仅管理员可以更换官网图片")
+    folder = private(root)
+    key = params.get("id")
+    info, base, slot, asset, notes = _image_usage(root, key)
+    p.require(info["stamp"] == params.get("stamp"), "图片或引用页面已更新，请刷新并重新确认")
+    p.require(not info["blocked"], info["blocked"])
+    versions = slot["versions"]
+    updated = now()
+    if action == "image-replace":
+        p.require(params.get("approved") is True, "请核对新图的公开授权")
+        title, credit = media._text(params.get("title"),120,True), media._text(params.get("credit"),360,True)
+        file = params.get("replacement")
+        candidate = media.get(folder, file)
+        p.require(candidate["source"] == "upload" and not candidate["archived"], "请先上传未归档的新图")
+        p.require(file != key and file != images.current(key,slot), "已在使用相同图片，请选择新文件")
+        alts = {name: row["live"]["note"]["alt"] for name,row in notes.items()}
+        versions.append(dict(file=file, title=title, credit=credit, updated=updated, alts=alts))
+        label = "替换图片"
+    else:
+        p.require(versions, "没有可恢复的旧图")
+        alts = versions.pop()["alts"]
+        label = "恢复图片"
+    slot["revision"] += 1
+    p.require(len(p.encode(slot)) <= 4*p.MIB, "图片版本记录过大，请先整理")
+    result = images.effective(base, slot, lambda k: media.get(folder, k))
+    p.require(not notes or result["approved"] and result["credit"] and not result["archived"],
+              "旧图尚未获准用于补充图文。请先在引用页面移除补充配图，再恢复旧图。")
+    view, changes = None, {}
+    if asset or notes:
+        view = get(root/"pages"/"live.json", {"schema":1,"pages":{}})
+        p.require(view.get("schema")==1 and isinstance(view.get("pages"),dict), "页面记录异常")
+    # Validate even library-only versions before committing. Public bytes
+    # are reachable exclusively through the approved snapshot below.
+    raw, _ = media.read(folder, images.current(key,slot))
+    if notes or asset and versions:
+        image = digest(raw)
+        p.atomic(root/"pages"/"images"/image, raw)
+    if asset:
+        assets = view.setdefault("assets", {})
+        if versions:
+            assets[asset] = dict(image=image,title=result["title"],credit=result["credit"])
+        else:
+            assets.pop(asset,None)  # The original CSS, credit and link take over.
+        if not assets:
+            view.pop("assets")
+    for name,row in notes.items():
+        public = view["pages"].get(name)
+        p.require(public and public.get("note"), "页面记录不完整，请先核对已发布的图文")
+        note = row["live"]["note"]
+        alt = alts.get(name,result["title"]) if action=="image-restore" else result["title"]
+        note.update(alt=alt,credit=result["credit"])
+        public["note"].update(image=image,alt=alt,credit=result["credit"])
+        row.update(draft=row["live"], version=row["version"]+1, revision=row["revision"]+1,
+                   updated=updated, by=who["name"])
+        record = dict(version=row["version"],updated=updated,by=who["name"],content=row["live"],summary=label)
+        changes[name] = dict(state=row, record=record)
+    p.require(len(p.encode(view))<=8*p.MIB,"页面数据总量超过上限")
+    put(folder/"pending.json", dict(id=key, slot=slot, changes=changes, projection=view))
+    reconcile(root)
+    log(root, who, label, info["item"]["name"] + " → " + result["name"] + f'（{len(info["pages"])} 页）')
+    return dict(item=result, pages=info["pages"])

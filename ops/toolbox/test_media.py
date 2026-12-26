@@ -3,6 +3,7 @@ from concurrent.futures import ThreadPoolExecutor
 from hashlib import sha256
 from pathlib import Path
 import struct
+import subprocess
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -39,7 +40,9 @@ class LibraryTest(unittest.TestCase):
         thumb, mime = media.read(self.root, item["id"], True)
         self.assertEqual(mime, "image/webp")
         self.assertLess(len(thumb), len(media.read(self.root, item["id"])[0]))
-        self.assertTrue(media.upload(self.root, original, "copy.webp")["duplicate"])
+        copy = media.upload(self.root, original, "copy.webp", compress=False)
+        self.assertNotEqual(copy["id"], item["id"])
+        self.assertEqual(media.read(self.root, copy["id"]), (original, "image/webp"))
         media.update(self.root, {"id": item["id"], "revision": 0, "archived": True})
         self.assertEqual(source.read_bytes(), original)
         self.assertFalse(media.get(self.root / "other", item["id"])["archived"])
@@ -49,7 +52,9 @@ class LibraryTest(unittest.TestCase):
         item = media.upload(self.root, original, "海藻.png")
         self.assertFalse(item["approved"])
         self.assertEqual((item["width"], item["height"]), (36, 20))
-        self.assertEqual(item["id"], sha256(original).hexdigest())
+        self.assertNotEqual(item["id"], sha256(original).hexdigest())
+        self.assertTrue(item["compressed"])
+        self.assertEqual(item["originalSize"], len(original))
         self.assertTrue(media.upload(self.root, original, "改名.png")["duplicate"])
         other = media.upload(self.root, png(200), "海藻.png")
         self.assertEqual(other["name"], "海藻 (2).png")
@@ -59,6 +64,73 @@ class LibraryTest(unittest.TestCase):
         self.assertNotIn(b"Private-image-comment", image)
         self.assertNotEqual(image, media.read(self.root, other["id"])[0])
         self.assertEqual(sum(x["source"] == "upload" for x in media.catalog(self.root)), 2)
+
+    def test_mode_specific_variants_and_metadata(self):
+        raw = png(width=2000, height=1000)
+        web = media.upload(self.root, raw, "A.png", compress=True)
+        original = media.upload(self.root, raw, "A.png", compress=False)
+        self.assertNotEqual(web["id"], original["id"])
+        self.assertEqual((web["width"], web["height"]), (1920, 960))
+        self.assertEqual((original["width"], original["height"]), (2000, 1000))
+        self.assertEqual(media.read(self.root, original["id"]), (raw, "image/png"))
+        self.assertNotIn(b"Private-image-comment", media.read(self.root, web["id"])[0])
+        for item, mime, mode in ((web, "image/webp", True), (original, "image/png", False)):
+            with self.subTest(mode=mode):
+                self.assertEqual(item["mime"], mime)
+                self.assertIs(item["compressed"], mode)
+                self.assertEqual(item["originalSize"], len(raw))
+                saved, saved_type = media.read(self.root, item["id"])
+                self.assertEqual(item["size"], len(saved))
+                self.assertEqual(saved_type, mime)
+                thumb, thumb_type = media.read(self.root, item["id"], thumb=True)
+                self.assertEqual(thumb_type, "image/webp")
+                self.assertNotIn(b"Private-image-comment", thumb)
+                self.assertEqual(media.upload(self.root, raw, "B.png", mode), {**item, "duplicate": True})
+                with self.assertRaises(ValueError):
+                    media.upload(self.root, raw, "B.jpg", mode)
+
+    def test_jpeg_orientation_and_original_bytes(self):
+        raw = subprocess.check_output(["node", "-e", """
+          require("sharp")({create:{width:24,height:12,channels:3,background:'green'}})
+            .withMetadata({orientation:6}).jpeg().toBuffer().then(b=>process.stdout.write(b))
+        """], cwd=media.SITE)
+        for mode, mime in ((True, "image/webp"), (False, "image/jpeg")):
+            item = media.upload(self.root, raw, "a.JPEG", mode)
+            self.assertEqual((item["width"], item["height"]), (12, 24))
+            data, saved_type = media.read(self.root, item["id"])
+            self.assertEqual(saved_type, mime)
+            if mode:
+                self.assertNotIn(b"Exif", data)
+            else:
+                self.assertEqual(data, raw)
+                self.assertIn(b"Exif", data)
+
+    def test_legacy_id_and_cache_survive_new_uploads(self):
+        raw = png()
+        key = sha256(raw).hexdigest()
+        folder = media._directory(self.root)
+        width, height, image, thumb = media._convert(raw, "png", "legacy")
+        media._cache(folder, key, image, thumb)
+        legacy = dict(id=key, name="a.png", created=0, width=width, height=height, source="upload",
+                      webHash=sha256(image).hexdigest(), thumbHash=sha256(thumb).hexdigest())
+        media._save(folder, {}, legacy)
+        ids = {media.upload(self.root, raw, "a.png", mode)["id"] for mode in (True, False)}
+        self.assertNotIn(key, ids)
+        self.assertEqual(media.get(self.root, key), legacy)
+        self.assertEqual(media.read(self.root, key), (image, "image/webp"))
+        self.assertEqual(media.read(self.root, key, thumb=True), (thumb, "image/webp"))
+
+    def test_original_still_validated(self):
+        for value in (0, 1, None, "false"):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                media.upload(self.root, png(), "a.png", value)
+        # Static signatures and matching file names alone do not establish decodability.
+        for raw, name in ((png() + b"tail", "a.png"), (png().replace(b"tEXt", b"acTL"), "a.png"),
+                          (png(width=9000, height=7000), "a.png"), (b"\xff\xd8\xffinvalid\xff\xd9", "a.jpg"),
+                          (b"RIFF" + struct.pack("<I", 13) + b"WEBPVP8X" + b"\0"*4 + b"\2", "a.webp")):
+            with self.subTest(name=name), self.assertRaises(ValueError):
+                media.upload(self.root, raw, name, compress=False)
+        self.assertFalse(any(item["source"] == "upload" for item in media.catalog(self.root)))
 
     def test_mismatched_copy(self):
         item = media.upload(self.root, png(), "a.png")

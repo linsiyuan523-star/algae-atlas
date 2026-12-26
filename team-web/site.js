@@ -15,7 +15,7 @@ centr:'<path d="M3 12c0-2 3-4 9-4s9 2 9 4v6c0 2-3 3-9 3s-9-1-9-3zM3 12c1 4 17 4 
 probe:'<rect x="2" y="7" width="11" height="13" rx="1.5"/><path d="M5 10h5v4H5zm0 7h1m3 0h1M8 7C8 2 19 1 19 6v2m-2 0h4v7h-4zM19 15v5m-3 1h6"/>'
 }
 const icon=name=>`<svg class="ico" aria-hidden="true" viewBox="0 0 24 24">${icons[name]}</svg>`
-const photo=(id)=>`style="--pic:var(--img-${id})"`
+const photo=(id)=>`data-image="${id}" style="--pic:var(--img-${id})"`
 const logo='<img class="logo" width="54" height="54" src="/team-assets/oocystis-mark.webp" alt="" aria-hidden="true">'
 const brand=()=>`<a class="brand" href="${linkPath('home')}" data-open="home">${logo}<span><b>${choose('广东海洋大学藻类团队','Algae Research Team')}</b><small>Guangdong Ocean University</small></span></a>`
 const media={
@@ -33,9 +33,9 @@ const licenses={'CC BY-SA 3.0':'licenses/by-sa/3.0/','CC BY 3.0':'licenses/by/3.
 const ext=(url,label)=>`<a href="${safe(url)}" target="_blank" rel="noopener noreferrer">${label}</a>`
 function credit(id){
 const [txt,author,lic,file]=media[id], src=lic==='site'||file.startsWith('https:')?file:'https://commons.wikimedia.org/wiki/File:'+file
-if(lic==='site')return `<div class="credit">${t(txt)} · ${choose(author,'Algae Research Team website · sycszy.icu')}</div>`
-if(lic==='team')return `<div class="credit">${t(txt)} · © ${choose(author,'Algae Research Team, Guangdong Ocean University')}</div>`
-return `<div class="credit">${ext(src,t(txt))} · ${safe(author).replace('www.mikro-foto.de',ext('https://www.mikro-foto.de','www.mikro-foto.de'))} · ${lic==='PD'?choose('公有领域','Public domain'):ext('https://creativecommons.org/'+licenses[lic],lic)}</div>`}
+if(lic==='site')return `<div class="credit" data-credit="${id}">${t(txt)} · ${choose(author,'Algae Research Team website · sycszy.icu')}</div>`
+if(lic==='team')return `<div class="credit" data-credit="${id}">${t(txt)} · © ${choose(author,'Algae Research Team, Guangdong Ocean University')}</div>`
+return `<div class="credit" data-credit="${id}">${ext(src,t(txt))} · ${safe(author).replace('www.mikro-foto.de',ext('https://www.mikro-foto.de','www.mikro-foto.de'))} · ${lic==='PD'?choose('公有领域','Public domain'):ext('https://creativecommons.org/'+licenses[lic],lic)}</div>`}
 const plates=[
 {img:'hero',title:[['立足南海，','探索藻类科学'],['Exploring algal life','in the South China Sea']],desc:['从单细胞微藻到大型海藻，我们研究藻类的生长与营养代谢，探索藻类在水产养殖与近岸生态中的作用。','We study how algae grow, acquire nutrients and support aquaculture and coastal ecosystems, from microscopic cells to seaweeds.'],cap:['藻类显微世界','Algal diversity'],target:'team',btn:['认识团队','Meet the team']},
 {img:'diatoms',title:[['显微镜下的','微藻世界'],['Microalgae','in focus']],desc:['光照与营养供给如何影响细胞生长？从观察藻株形态开始，了解微藻的培养、代谢与应用。','How do light and nutrients influence growth? Explore the connections between cellular form, metabolism and microalgal cultivation.'],cap:['显微镜下的硅藻','Diatoms under the microscope'],target:'micro',btn:['微藻研究','Microalgae']},

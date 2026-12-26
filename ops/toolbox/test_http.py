@@ -72,6 +72,33 @@ def check_public_pages(store, get):
     live.write_bytes(p.encode(empty))
     assert snapshot() == empty and file.exists()
     get(url, 404)
+    # Raw uploads are still scoped to the current public snapshot. Restoring
+    # the slot must not make the previous version accessible by its digest.
+    slot = "team-assets/hero.webp"
+    for path, mime in ((original, "image/webp"), (SITE / "public/images/tidai.jpg", "image/jpeg"),
+                       (SITE / "public/images/zhutu.png", "image/png"), (None, None)):
+        raw = path.read_bytes() if path else b"<svg>unapproved</svg>"
+        key = hashlib.sha256(raw).hexdigest()
+        public = endpoint + "/" + key
+        (folder / "images" / key).write_bytes(raw)
+        asset = {"title": "新图片", "credit": "团队", "image": key}
+        bad = {"team-assets/unknown.webp": asset, "../hero.webp": asset, "images/tidai.jpg": asset,
+               slot: dict(asset, credit=""), "team-assets/weed.webp": dict(asset, image="../private")}
+        live.write_bytes(p.encode(dict(empty, assets=bad)))
+        assert snapshot() == empty
+        get(public, 404)
+        live.write_bytes(p.encode(dict(empty, assets={slot: dict(asset, history="private")})))
+        assert snapshot() == dict(empty, assets={slot: asset})
+        if mime:
+            assert get(public, mime=mime) == raw
+            live.write_bytes(p.encode(dict(empty, pages={"zh/home": {
+                "edits": [], "note": dict(note, image=key),
+            }})))
+            assert get(public, mime=mime) == raw
+        else:
+            get(public, 404)
+        live.write_bytes(p.encode(empty))
+        get(public, 404)
     for broken in (b"{", p.encode(dict(payload, schema=2)), b'{"schema":1,"pages":[]}'):
         live.write_bytes(broken)
         assert snapshot() == empty
@@ -101,6 +128,8 @@ def check(base, host):
             if mime:
                 assert response.headers.get_content_type() == mime
                 assert "no-store" in response.headers["Cache-Control"]
+                assert response.headers["X-Content-Type-Options"] == "nosniff"
+                assert "sandbox" in response.headers["Content-Security-Policy"]
             return response.read()
 
     def tools():

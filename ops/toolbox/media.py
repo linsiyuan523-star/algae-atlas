@@ -1,4 +1,4 @@
-"""Private media catalogue. Existing files stay immutable. Only re-encoded pixels leave the library."""
+"""Immutable media files with distinct optimised, original and legacy versions."""
 from functools import lru_cache
 from hashlib import sha256
 from pathlib import Path
@@ -15,6 +15,7 @@ MAX_UPLOAD = 12 * p.MIB
 MAX_SIZE = MAX_UPLOAD
 MAX_ITEMS = 3000
 TYPES = {".png": "png", ".jpg": "jpeg", ".jpeg": "jpeg", ".webp": "webp"}
+SUFFIX = {"image/png": ".png", "image/jpeg": ".jpg", "image/webp": ".webp"}
 _CONVERTERS = threading.BoundedSemaphore(2)
 # A fixed program and stdin keep image data and file names out of executable code.
 _SHARP = r"""
@@ -27,8 +28,16 @@ sharp.cache(false);
   const m = await src.metadata();
   if (m.format !== process.argv[1] || (m.pages||1) !== 1 || m.width>16384 || m.height>16384) throw Error();
   const resize = n => ({width:n,height:n,fit:'inside',withoutEnlargement:true});
-  const {data,info} = await src.rotate().resize(resize(3200)).webp({quality:91}).toBuffer({resolveWithObject:true});
-  const thumb = await sharp(data).resize(resize(480)).webp({quality:79}).toBuffer();
+  const mode = process.argv[2];
+  let data = raw, info = m.autoOrient;
+  if (mode !== 'original') {
+    const legacy = mode === 'legacy';
+    ({data,info} = await src.rotate().resize(resize(legacy ? 3200 : 1920))
+      .webp({quality:legacy ? 91 : 82}).toBuffer({resolveWithObject:true}));
+  }
+  // Decoding for the thumbnail also validates the original beyond the header.
+  const thumb = await sharp(data,{limitInputPixels:25000000,failOn:'warning'}).rotate()
+    .resize(resize(480)).webp({quality:79}).toBuffer();
   const out = Buffer.alloc(12);
   out.writeUInt32BE(info.width,0);
   out.writeUInt32BE(info.height,4);
@@ -38,16 +47,36 @@ sharp.cache(false);
 """
 
 
-def _convert(raw, suffix):
-    kind = TYPES.get(suffix.lower())
-    valid = ((kind == "jpeg" and raw.startswith(b"\xff\xd8\xff")) or
-             (kind == "png" and raw.startswith(b"\x89PNG\r\n\x1a\n")
-              and b"acTL" not in raw.partition(b"IDAT")[0]) or
-             (kind == "webp" and raw[:4] == b"RIFF" and raw[8:12] == b"WEBP"))
+def _static_png(raw):
+    if not raw.startswith(b"\x89PNG\r\n\x1a\n"):
+        return False
+    # Check chunk boundaries, since a metadata field can itself contain "IDAT".
+    offset = 8
+    while offset + 12 <= len(raw):
+        length, kind = struct.unpack_from(">I4s", raw, offset)
+        offset += 12 + length
+        if kind in (b"acTL", b"fcTL", b"fdAT"):
+            return False
+        if kind == b"IEND":
+            return length == 0 and offset == len(raw)
+    return False
+
+
+def _validate(raw, kind, *, reencode=False):
+    # Some cameras append data after JPEG EOI. The WebP encoder discards it.
+    valid = ((kind == "jpeg" and raw.startswith(b"\xff\xd8\xff")
+              and (reencode or raw.rstrip(b"\r\n\t \x00").endswith(b"\xff\xd9"))) or
+             (kind == "png" and _static_png(raw)) or
+             (kind == "webp" and len(raw) > 20 and raw[:4] == b"RIFF" and raw[8:12] == b"WEBP"
+              and struct.unpack_from("<I", raw, 4)[0] + 8 == len(raw)
+              and not (raw[12:16] == b"VP8X" and raw[20] & 2)))
     p.require(valid, "仅支持文件格式与扩展名一致的静态 JPG、PNG、WebP 图片")
+
+
+def _convert(raw, kind, mode):
     with _CONVERTERS:
         try:
-            result = subprocess.run(["node", "-e", _SHARP, kind], cwd=SITE, input=raw,
+            result = subprocess.run(["node", "-e", _SHARP, kind, mode], cwd=SITE, input=raw,
                                     capture_output=True, timeout=25)
         except (FileNotFoundError, subprocess.TimeoutExpired) as exc:
             raise ValueError("图片处理服务未就绪或处理超时，请缩小图片后重试") from exc
@@ -55,7 +84,7 @@ def _convert(raw, suffix):
     p.require(result.returncode == 0 and len(result.stdout) > 12,
               "无法解码，请使用不超过 2500 万像素的静态 JPG、PNG 或 WebP")
     width, height, length = struct.unpack(">III", result.stdout[:12])
-    p.require(0 < length <= MAX_UPLOAD, "网页副本过大，请先缩小图片")
+    p.require(0 < length <= MAX_UPLOAD and 12 + length < len(result.stdout), "网页副本过大，请先缩小图片")
     return width, height, result.stdout[12:12+length], result.stdout[12+length:]
 
 
@@ -167,22 +196,28 @@ def get(root, id):
     return item or original[0]
 
 
-def _cache(folder, key, image, thumb):
-    for label, data in (("web", image), ("thumb", thumb)):
-        p.atomic(folder / label / (key + ".webp"), data)
+def _cache(folder, key, image, thumb, mime="image/webp"):
+    p.atomic(folder / "web" / (key + SUFFIX[mime]), image)
+    p.atomic(folder / "thumb" / (key + ".webp"), thumb)
 
 
-def upload(root, raw, name):
+def upload(root, raw, name, compress=True):
     p.require(isinstance(raw, bytes) and 0 < len(raw) <= MAX_UPLOAD, "单张图片不能超过 12 MiB")
+    p.require(type(compress) is bool, "请选择是否自动压缩")
     name = _text(name, 180, True)
     p.require(not any(c in name for c in "/\\:") and not name.startswith(".")
               and Path(name).suffix.lower() in TYPES, "请使用有效的 JPG、PNG 或 WebP 文件名")
-    key = sha256(raw).hexdigest()
+    kind = TYPES[Path(name).suffix.lower()]
+    _validate(raw, kind, reencode=compress)
+    mode = "web-1920-q82" if compress else "original"
+    mime = "image/webp" if compress else "image/" + kind
+    # Earlier upload and site IDs are the plain digest of the source file.
+    key = sha256(mode.encode("ascii") + b"\0" + raw).hexdigest()
     folder = _directory(root)
     existing = _existing()
-    if key in existing or key in _index(folder):
+    if key in _index(folder):
         return {**get(root, key), "duplicate": True}
-    width, height, image, thumb = _convert(raw, Path(name).suffix)
+    width, height, image, thumb = _convert(raw, kind, mode)
     with p.locked(folder):
         records = _index(folder)
         if key in records:
@@ -195,10 +230,11 @@ def upload(root, raw, name):
         while name.casefold() in taken:
             count += 1
             name = f"{stem} ({count}){suffix}"
-        _cache(folder, key, image, thumb)
+        _cache(folder, key, image, thumb, mime)
         return _save(folder, records, {
             "id": key, "name": name, "title": Path(name).stem[:120], "credit": "", "source": "upload",
             "approved": False, "archived": False, "size": len(image), "width": width, "height": height,
+            "originalSize": len(raw), "mime": mime, "compressed": compress,
             "created": time.time_ns() // 1000000, "revision": 1,
             "webHash": sha256(image).hexdigest(), "thumbHash": sha256(thumb).hexdigest(),
         })
@@ -226,16 +262,18 @@ def update(root, params):
 def read(root, id, thumb=False):
     item = get(root, id)
     folder = _directory(root)
-    target = p.plain(folder / ("thumb" if thumb else "web") / (id + ".webp"))
+    mime = "image/webp" if thumb else item.get("mime", "image/webp")
+    p.require(mime in SUFFIX, "图片格式无效")
+    target = p.plain(folder / ("thumb" if thumb else "web") / (id + SUFFIX[mime]))
     if not target.exists() and item["source"] == "site":
         path = _existing()[id][1]
         raw = p.read(path, MAX_UPLOAD)
         p.require(sha256(raw).hexdigest() == id, "原图已更新，请刷新")
-        _, _, image, preview = _convert(raw, path.suffix)
+        _, _, image, preview = _convert(raw, TYPES[path.suffix.lower()], "legacy")
         _cache(folder, id, image, preview)
     data = p.read(target, MAX_UPLOAD)
-    p.require(data[:4] == b"RIFF" and data[8:12] == b"WEBP", "网页图片副本损坏")
     if item["source"] == "upload":
         p.require(sha256(data).hexdigest() == item["thumbHash" if thumb else "webHash"],
                   "文件与上传的图片不一致，请核实后再试")
-    return data, "image/webp"
+    _validate(data, TYPES[SUFFIX[mime]])
+    return data, mime
