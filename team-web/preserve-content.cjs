@@ -45,6 +45,13 @@ function preserve(base, target) {
     const src=path.join(current,dir)
     const dest=path.join(target,dir)
     plainTree(src)
+    // A clean website checkout has public/images but no workbench upload
+    // directory. Only create the missing destination, never a missing source.
+    if (dir==='public/images/uploads' && !fs.existsSync(dest)) {
+      const parent=path.dirname(dest)
+      assert.equal(fs.realpathSync(parent),parent)
+      fs.mkdirSync(dest)
+    }
     plainTree(dest)
     const tmp=path.join(staging,path.basename(dir))
     fs.cpSync(src,tmp,{recursive:true,force:false,errorOnExist:true})
