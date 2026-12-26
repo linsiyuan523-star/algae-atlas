@@ -48,11 +48,9 @@ npm ci
 npm run dev:next
 ```
 
-在 Windows x64 MSVC 开发环境中启动 Stage 4A 桌面空壳：
+### 独立工具发布
 
-```powershell
-npm run desktop:dev
-```
+生物饵料等栏目的独立工具可在[电脑端发布面板](ops/toolbox/README.md)导入、预览、更新与回退。主站只读生效清单。旧 Windows 内容工作台已停用，源码保留在 `tools/content-workbench/` 供存档。官网不再安装其依赖、编译安装包或运行桌面程序专用检查，网站生产依赖审计和服务端内容校验继续运行。
 
 提交 PR 前运行：
 
