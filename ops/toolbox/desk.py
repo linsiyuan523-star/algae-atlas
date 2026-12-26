@@ -13,6 +13,7 @@ import publish as p
 import management as m
 import media
 import replacements as images
+import single_html
 import traffic
 
 HOST = "127.0.0.1"
@@ -70,7 +71,7 @@ class Desk(Local):
         folder = Path(__file__).resolve().parent
         page = (folder / "desk.html").read_text(encoding="utf-8")
         for name in ("desk.css","media.css","crop.css","editor.css","codec.js","crop.js",
-                     "editor.js","media.js","traffic.js","desk.js"):
+                     "editor.js","media.js","traffic.js","html-import.js","desk.js"):
             page = page.replace("__"+name+"__", (folder / name).read_text(encoding="utf-8"))
         self.reply(200, page.replace("__NONCE__", nonce).encode(), MIME[".html"],
                    CSP + f"script-src 'nonce-{nonce}'; connect-src 'self'; img-src 'self' blob:")
@@ -92,6 +93,8 @@ class Desk(Local):
                 if not who or (who["role"] != "owner" and name!="me" and name not in m.PERMISSIONS[who["role"]]):
                     return self.denied()
             content_type, limit = {"stage": ("application/zip",p.MAX_ARCHIVE),
+                                   "html-inspect": ("text/html",single_html.MAX_HTML),
+                                   "html-stage": ("text/html",single_html.MAX_HTML),
                                    "media-upload": ("application/octet-stream",media.MAX_UPLOAD)}.get(name,("application/json",256*1024))
             p.require(self.headers.get_all("Content-Type") == [content_type] and
                       len(self.headers.get_all("Content-Length", [])) == 1 and not self.headers.get("Transfer-Encoding"),
@@ -102,6 +105,14 @@ class Desk(Local):
             p.require(len(raw) == size, "传输中断")
             params = p.decode(raw) if content_type=="application/json" else {}
             p.require(isinstance(params, dict), "参数错误")
+            if name=="html-inspect":
+                return self.reply(200,p.encode(single_html.describe(raw)))
+            if name=="html-stage":
+                values = self.headers.get_all("X-Tool-Meta", [])
+                p.require(len(values)==1 and len(values[0])<=12000, "请填写工具信息")
+                params = p.decode(unquote(values[0],errors="strict").encode())
+                p.require(isinstance(params,dict) and set(params)=={"target","meta"}, "工具信息不完整")
+                p.check_meta(params["meta"])
             if name=="traffic":
                 # Only the SSH operator is allowed to read aggregate traffic reports.
                 return self.reply(200, p.encode(traffic.report(self.server.logs,params)))
@@ -174,10 +185,17 @@ class Desk(Local):
                 data = media.update(m.private(root),params)
             m.log(root,who,"导入图片" if name=="media-upload" else "更新图片",data["name"])
             return data
-        if name=="stage":
+        if name in ("stage","html-stage"):
             with tempfile.TemporaryDirectory() as directory:
                 archive = Path(directory).resolve() / "upload.zip"
-                archive.write_bytes(raw)
+                if name=="html-stage":
+                    meta, target = params["meta"], params["target"]
+                    known = any(p.releases(root,meta["slug"]))
+                    p.require(target==(meta["slug"] if known else ""),
+                              "网址标识已被使用或工具已变化，请刷新后选择要更新的工具")
+                    single_html.package(raw,meta,archive)
+                else:
+                    archive.write_bytes(raw)
                 data = p.stage(root,archive)
                 m.log(root,who,"暂存工具",data["manifest"]["slug"]+" "+data["manifest"]["version"])
                 return data
@@ -189,7 +207,7 @@ class Desk(Local):
     def action(self, root, params):
         state = p.status(root)
         if self.path == "/api/status":
-            return dict(state, root=str(root), preview=self.server.preview)
+            return dict(state, root=str(root), preview=self.server.preview, htmlLimit=single_html.MAX_HTML)
         slug = params.get("slug")
         version = params.get("version")
         p.require(p.slug_ok(slug), "工具标识错误")

@@ -113,6 +113,44 @@ class ManagementAPI(unittest.TestCase):
         self.assertEqual(self.post("me", token=token)["person"]["role"], role)
         return token
 
+    def test_owner_html_inspection_private_staging_update_and_rollback(self):
+        self.start(team=True)
+        raw = b'<html><head><title>Demo</title></head><body><script>let x=1</script></body></html>'
+        meta = dict(slug="demo",version="1.0.0",section="learning",
+                    title={"zh":"演示","en":"Demo"},description={"zh":"测试","en":"Test"})
+        headers = {"Content-Type":"text/html"}
+
+        def stage(target="", status=200, body=raw):
+            info = quote(p.encode(dict(target=target,meta=meta)).decode())
+            return self.post("html-stage",body,headers={**headers,"X-Tool-Meta":info},status=status)
+
+        for role in m.ROLES:
+            token = self.grant(role)
+            for name in ("html-inspect","html-stage"):
+                self.post(name,raw,token,403,headers)
+        self.post("html-inspect",raw,status=403,headers={**headers,"Origin":"https://other.example"})
+        self.post("html-stage",raw,status=400,headers=headers)
+        self.post("html-inspect",raw,status=400,headers={"Content-Type":"application/zip"})
+        self.post("html-inspect",b"invalid",status=400,headers=headers)
+        self.assertEqual(self.post("html-inspect",raw,headers=headers)["title"],"Demo")
+        stage("demo",400)
+        stage(status=400,body=raw.replace(b"<script>",b'<script src="missing.js">'))
+        self.assertEqual(self.post("status")["releases"],[])
+        self.assertEqual(stage()["manifest"]["title"],meta["title"])
+        self.assertEqual(self.post("status")["tools"],[])
+        self.assertFalse((self.root/"registry.json").exists())
+        self.assertEqual(p.read_asset(self.root,"demo","1.0.0","inline-1.js"),b"let x=1")
+        self.post("activate",dict(slug="demo",version="1.0.0",active=None))
+        stage("demo",400,raw.replace(b"x=1",b"x=2"))
+        meta["version"]="2.0.0"
+        stage(status=400)
+        stage("demo",body=raw.replace(b"x=1",b"x=2"))
+        self.assertEqual(self.post("status")["tools"][0]["version"],"1.0.0")
+        self.post("activate",dict(slug="demo",version="2.0.0",active="1.0.0"))
+        self.post("rollback",dict(slug="demo",version="1.0.0",active="2.0.0"))
+        self.assertEqual(self.post("status")["tools"][0]["version"],"1.0.0")
+        self.assertNotIn("let x",str(self.post("activity")))
+
     def step(self, row, action, token=None, status=200, **values):
         return self.post(action, dict(key=row["key"], revision=row["revision"], **values), token, status)
 
