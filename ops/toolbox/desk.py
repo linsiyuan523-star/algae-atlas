@@ -71,7 +71,7 @@ class Desk(Local):
         nonce = secrets.token_urlsafe(24)
         folder = Path(__file__).resolve().parent
         page = (folder / "desk.html").read_text(encoding="utf-8")
-        for name in ("desk.css","media.css","crop.css","editor.css","codec.js","crop.js",
+        for name in ("desk.css","media.css","crop.css","editor.css","tiff.js","codec.js","crop.js",
                      "editor.js","media.js","traffic.js","html-import.js","research.css","research.js","desk.js"):
             page = page.replace("__"+name+"__", (folder / name).read_text(encoding="utf-8"))
         self.reply(200, page.replace("__NONCE__", nonce).encode(), MIME[".html"],

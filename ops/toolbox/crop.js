@@ -1,6 +1,6 @@
 // Only the view is scaled. All stored coordinates are oriented source pixels.
 function createCrop(host, image, onChange) {
-  const W = image.naturalWidth, H = image.naturalHeight;
+  const W = image.naturalWidth || image.width, H = image.naturalHeight || image.height;
   if (!W || !H) throw Error('请先加载原图。');
   const stage = document.createElement('div');
   stage.className = 'cropStage';

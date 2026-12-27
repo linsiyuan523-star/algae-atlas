@@ -4,7 +4,7 @@ function photoHeader(buffer) {
   const data = new DataView(buffer), length = data.byteLength;
   const byte = i => data.getUint8(i);
   const tag = i => String.fromCharCode(byte(i), byte(i+1), byte(i+2), byte(i+3));
-  const bad = () => { throw Error('图片文件不完整或格式无效，请选择静态 JPG、PNG 或 WebP。'); };
+  const bad = () => { throw Error('图片文件不完整或格式无效，请选择静态 JPG、PNG、WebP 或 TIF/TIFF。'); };
   const animated = () => { throw Error('暂不支持动图，请先导出一帧静态图片。'); };
   function dimensions(type, width, height) {
     if (!width || !height) bad();
@@ -71,10 +71,32 @@ function photoHeader(buffer) {
   bad();
 }
 
-async function decodePhoto(blob) {
-  if (!(blob instanceof Blob) || !blob.size || blob.size > 12 * 1024 * 1024)
-    throw Error('请选择非空图片，单张不超过 12 MiB。');
+// Source files stay on the desktop. The 12 MiB upload cap applies to the
+// rendered web image, not to the original selected for local processing.
+async function needsPhotoEditor(file) {
+  return file.size > 12 * 1024 * 1024 || /\.tiff?$/i.test(file.name) ||
+    isTiff(await file.slice(0,4).arrayBuffer());
+}
+
+async function decodePhoto(blob, selectPage) {
+  if (!(blob instanceof Blob) || !blob.size || blob.size > 256 * 1024 * 1024)
+    throw Error('请选择非空图片，本地编辑单张不超过 256 MiB。');
   const buffer = await blob.arrayBuffer().catch(() => { throw Error('无法读取图片，请重新选择文件。'); });
+  if (isTiff(buffer)) {
+    const {pages} = tiffDirectory(buffer);
+    const page = pages > 1 ? await selectPage(pages) : 0;
+    if (page === null) return null;
+    const decoded = await decodeTiff(buffer, page);
+    const canvas = document.createElement('canvas');
+    canvas.width = decoded.width;
+    canvas.height = decoded.height;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw Error('图片需要的内存过大，请关闭其他窗口后重试。');
+    ctx.putImageData(new ImageData(decoded.data, decoded.width, decoded.height), 0, 0);
+    Object.assign(canvas.dataset, {format:'tiff', page:page+1, pages, depth:decoded.depth, photo:decoded.photo});
+    if (decoded.unlabelled) canvas.dataset.extra = 'ignored';
+    return canvas;
+  }
   const {type, width, height} = photoHeader(buffer);
   const image = new Image(), url = URL.createObjectURL(blob.slice(0, blob.size, type));
   try {
@@ -95,9 +117,10 @@ async function decodePhoto(blob) {
 async function renderPhoto(image, rect, options) {
   const {x, y, width: w, height: h} = rect || {};
   const {format, quality = 90, compress} = options || {};
-  if (!(image instanceof HTMLImageElement) || !image.complete ||
+  const canvasSource = image instanceof HTMLCanvasElement;
+  if ((!canvasSource && (!(image instanceof HTMLImageElement) || !image.complete)) ||
       ![x, y, w, h].every(Number.isSafeInteger) || x < 0 || y < 0 || w < 1 || h < 1 ||
-      x+w > image.naturalWidth || y+h > image.naturalHeight || w*h > 25000000 || Math.max(w,h) > 16384)
+      x+w > (image.naturalWidth || image.width) || y+h > (image.naturalHeight || image.height) || w*h > 25000000 || Math.max(w,h) > 16384)
     throw Error('请在原图范围内选择有效的裁剪区域。');
   if (!['jpeg', 'png', 'webp'].includes(format) || typeof compress !== 'boolean' ||
       !Number.isInteger(quality) || quality < 1 || quality > 100)

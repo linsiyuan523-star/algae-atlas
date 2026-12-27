@@ -37,3 +37,9 @@
  .photoEditor .peSidebar{gap:7px}
  .photoEditor .peBoard{min-height:320px}
 }
+.mediaLibrary .pePages{width:min(470px,90vw);padding:22px 24px}
+.pePages p{margin:12px 0}
+.pePages select{margin-left:12px}
+.pePages small{display:block;color:#527268;margin:14px 0 20px}
+.pePages div{display:flex;gap:10px;justify-content:flex-end}
+.photoEditor .peSourceHint{color:#446659;line-height:1.5}

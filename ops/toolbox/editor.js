@@ -1,8 +1,31 @@
 // Work from the full decoded source. Only an explicit save or replacement
 // transfers the rendered file to the private catalogue.
-async function editPhoto(parent, source, {name, bytes, save, replaceLabel}) {
-  const image = await decodePhoto(source);
-  const W = image.naturalWidth, H = image.naturalHeight;
+async function chooseTiffPage(parent, name, pages) {
+  const dialog = document.createElement('dialog');
+  dialog.className = 'pePages';
+  dialog.setAttribute('aria-label','选择 TIFF 页面');
+  dialog.innerHTML = `<h2>选择 TIFF 页面</h2><p></p>
+    <label>编辑页码 <select></select></label>
+    <small>本次只转换选中的一页，其他页面和原始文件保持不变。</small>
+    <div><button type="button">取消</button>
+      <button type="button" data-pe="continue" class="mlPrimary">进入编辑器</button></div>`;
+  dialog.querySelector('p').textContent = name + ' · 共 ' + pages + ' 页';
+  const select = dialog.querySelector('select');
+  for (let i=0; i<pages; i++) select.add(new Option('第 '+(i+1)+' 页', String(i)));
+  dialog.querySelector('button').onclick = () => dialog.close();
+  dialog.querySelector('[data-pe=continue]').onclick = () => dialog.close('ok');
+  parent.append(dialog);
+  try {
+    dialog.showModal();
+    await new Promise(resolve => dialog.addEventListener('close',resolve,{once:true}));
+    return dialog.returnValue==='ok' ? Number(select.value) : null;
+  } finally { dialog.remove(); }
+}
+
+async function editPhoto(parent, source, {name, bytes, save, replaceLabel, autoCompress = false}) {
+  const image = await decodePhoto(source, pages => chooseTiffPage(parent,name,pages));
+  if (!image) return;
+  const W = image.naturalWidth || image.width, H = image.naturalHeight || image.height;
   const dialog = document.createElement('dialog');
   dialog.className = 'photoEditor';
   dialog.setAttribute('aria-label', '裁剪与格式转换');
@@ -45,7 +68,7 @@ async function editPhoto(parent, source, {name, bytes, save, replaceLabel}) {
         <div class="peSummary">
           <small>输出文件</small><strong></strong><small class="peFilename"></small>
         </div>
-        <small>只转格式时保留全图。输出会移除拍摄信息，上传时不会再次转码。</small>
+        <small class="peSourceHint">只转格式时保留全图。输出会移除拍摄信息，上传时不会再次转码。</small>
       </div>
     </div>
     <div class="peFoot">
@@ -62,15 +85,25 @@ async function editPhoto(parent, source, {name, bytes, save, replaceLabel}) {
   const status = find('.peFoot p'), summary = find('.peSummary strong');
   const fields = Array.from(dialog.querySelectorAll('[data-axis]'));
   const sourceFormat = image.dataset.format;
-  const pretty = {jpeg:'JPG', png:'PNG', webp:'WebP'};
+  const pretty = {jpeg:'JPG', png:'PNG', webp:'WebP', tiff:'TIFF'};
+  const tiff = sourceFormat === 'tiff';
+  const page = tiff && Number(image.dataset.pages)>1 ? '_第'+image.dataset.page+'页' : '';
+  if (tiff) {
+    const tone = image.dataset.depth === '16' ? '16 位按全量程映射到 8 位。' : '';
+    const ink = image.dataset.photo === '5' ? 'CMYK 转 RGB 为近似显示。' : '';
+    const extra = image.dataset.extra ? '额外通道未标注为透明度，副本已忽略它。' : '';
+    find('.peSourceHint').textContent = tone+ink+extra+'仅生成网页副本，不保留科研元数据。原始 TIFF 不会上传。';
+  }
   const stem = Array.from(name.replace(/\.[^.]+$/, '').replace(/[<>:/\\\x00-\x1f]/g,'_').replace(/^\.+/,'')).slice(0,125).join('') || 'image';
-  let format = sourceFormat, crop, timer, encoding = false, queued = false;
+  resize.checked = autoCompress;
+  if (autoCompress) quality.value = find('.peQuality output').textContent = '82';
+  let format = autoCompress ? 'webp' : tiff ? 'png' : sourceFormat, crop, timer, encoding = false, queued = false;
   let generation = 0, result, url, pending = false, response;
   control('save').hidden = !save;
   control('replace').hidden = !replaceLabel;
   control('replace').textContent = replaceLabel || '';
   if (!save) control('replace').classList.add('mlPrimary');
-  find('.peName').textContent = name+'　·　'+pretty[sourceFormat]+'　'+W+' × '+H+' px　·　'+bytes(source.size);
+  find('.peName').textContent = name+'　·　'+pretty[sourceFormat]+(tiff ? ' '+image.dataset.depth+' 位'+page.replace('_',' · ') : '')+'　'+W+' × '+H+' px　·　'+bytes(source.size);
   const note = (message, error=false) => {
     status.textContent = message;
     status.classList.toggle('mlError', error);
@@ -105,7 +138,7 @@ async function editPhoto(parent, source, {name, bytes, save, replaceLabel}) {
       if (!dialog.open || ticket !== generation) return;
       const ext = format === 'jpeg' ? 'jpg' : format;
       const suffix = rect.width === W && rect.height === H ? '导出' : '裁剪';
-      result = new File([rendered.blob], stem+'_'+suffix+'.'+ext, {type:rendered.blob.type});
+      result = new File([rendered.blob], stem+page+'_'+suffix+'.'+ext, {type:rendered.blob.type});
       url = URL.createObjectURL(result);
       summary.textContent = rendered.width+' × '+rendered.height+' px · '+bytes(result.size);
       find('.peFilename').textContent = result.name;
@@ -212,7 +245,7 @@ async function editPhoto(parent, source, {name, bytes, save, replaceLabel}) {
     dialog.showModal();
     crop = createCrop(host, image, change);
     selectRatio(0, true);
-    setFormat(sourceFormat);
+    setFormat(format);
     await new Promise(resolve => dialog.addEventListener('close', resolve, {once:true}));
     return response;
   } finally {
@@ -220,6 +253,7 @@ async function editPhoto(parent, source, {name, bytes, save, replaceLabel}) {
     clearTimeout(timer);
     release();
     crop?.destroy();
+    if (tiff) image.width = image.height = 0;
     dialog.remove();
   }
 }
