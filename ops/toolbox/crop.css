@@ -1,7 +1,7 @@
 .cropStage{width:100%;height:100%;position:relative;overflow:hidden;background:#152925;border-radius:9px;touch-action:none;user-select:none;cursor:crosshair}
 .cropStage:focus-visible{outline:2px solid #38ad90;outline-offset:2px}
 .cropFrame{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:repeating-conic-gradient(#eeefef 0 25%,#d4dad8 0 50%) 0 0/18px 18px}
-.cropStage .cropFrame>img{display:block;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;object-fit:fill;image-orientation:from-image;pointer-events:none}
+.cropStage .cropFrame>:is(img,canvas){display:block;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;object-fit:fill;image-orientation:from-image;pointer-events:none}
 .cropMask{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .cropMask>div,.cropBox{position:absolute;left:var(--crop-left);top:var(--crop-top);width:var(--crop-width);height:var(--crop-height)}
 .cropMask>div{box-shadow:0 0 0 200vmax rgba(3,18,15,.62)}

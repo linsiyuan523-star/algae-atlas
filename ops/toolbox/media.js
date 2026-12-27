@@ -15,7 +15,7 @@ async function mountMedia(container, request, canEdit, onPick) {
       <button type="button" data-cmd="local">编辑本地图片</button>
       <label class="mlChoice"><input class="mlCompress" type="checkbox" checked>自动压缩</label>
       <button type="button" class="mlPrimary" data-cmd="upload">＋ 上传图片</button>
-      <input hidden type="file" accept=".png,.jpg,.jpeg,.webp" multiple>
+      <input hidden type="file" accept=".png,.jpg,.jpeg,.webp,.tif,.tiff" multiple>
     </div>
     <p class="mlHelp"></p><div class="mlMessage" role="status" aria-live="polite"></div>
     <div class="mlLayout">
@@ -51,7 +51,7 @@ async function mountMedia(container, request, canEdit, onPick) {
         <label class="mlChoice"><input class="mlCompress" type="checkbox" checked>自动压缩</label>
         <button type="button" data-cmd="edit-new">裁剪与格式转换</button>
         <button type="button" data-cmd="choose">选择新图片</button>
-        <input hidden type="file" accept=".png,.jpg,.jpeg,.webp">
+        <input hidden type="file" accept=".png,.jpg,.jpeg,.webp,.tif,.tiff">
       </div>
       <p class="mlMode"></p>
       <div class="mlCompare">
@@ -70,8 +70,8 @@ async function mountMedia(container, request, canEdit, onPick) {
         <button type="button" class="mlPrimary" data-cmd="confirm-replace" disabled>确认替换</button>
       </div>
     </dialog>
-    <input type="file" class="mlLocal" hidden accept=".png,.jpg,.jpeg,.webp">
-    <input type="file" class="mlSwapLocal" hidden accept=".png,.jpg,.jpeg,.webp">`;
+    <input type="file" class="mlLocal" hidden accept=".png,.jpg,.jpeg,.webp,.tif,.tiff">
+    <input type="file" class="mlSwapLocal" hidden accept=".png,.jpg,.jpeg,.webp,.tif,.tiff">`;
   container.replaceChildren(ui);
   const find = selector => ui.querySelector(selector);
   const cmd = name => find('[data-cmd="' + name + '"]');
@@ -95,9 +95,9 @@ async function mountMedia(container, request, canEdit, onPick) {
     find('.mlMessage').classList.toggle('mlError', error);
   };
   function modeHelp(el, checked) {
-    el.textContent = '支持 JPG、PNG、WebP，每张最多 12 MiB、2500 万像素。' + (checked
-      ? '自动转为 WebP，长边最多 1920 像素，清除拍摄信息。'
-      : '保留原文件，公开时可能包含拍摄位置等 EXIF 信息，请先核对。');
+    el.textContent = 'TIF/TIFF 或超过 12 MiB 的图片先在本机编辑（最大 256 MiB、单页 2500 万像素）。图库接收 JPG、PNG、WebP 成品，每张最多 12 MiB。' + (checked
+      ? '默认转为 WebP，长边最多 1920 像素，可在编辑器调整。'
+      : 'TIFF 默认转为原尺寸 PNG。直接上传的网页格式原文件可能含拍摄位置，请先核对。');
     el.classList.toggle('mlError', !checked);
   }
   find('.mlBar .mlChoice').hidden = !canEdit;
@@ -278,13 +278,22 @@ async function mountMedia(container, request, canEdit, onPick) {
     files.value = '';
     if (!selected.length) return;
     run(async () => {
-      let last, added = 0, duplicate = 0;
+      let last, added = 0, duplicate = 0, skipped = 0;
       const errors = [];
       for (const [index, file] of selected.entries()) {
         setMessage('正在上传 ' + (index+1) + ' / ' + selected.length);
         try {
-          if (file.size > 12 * 1024 * 1024) throw Error('超过 12 MiB');
-          last = await request('media-upload', file, {compress: compress.checked});
+          if (await needsPhotoEditor(file)) {
+            setMessage('正在本机读取 ' + file.name + '，确认另存后才上传成品。');
+            const result = await editPhoto(ui, file, {
+              name:file.name, bytes, autoCompress:compress.checked,
+              save: rendered => request('media-upload',rendered,{compress:false})
+            });
+            if (!result?.item) { skipped++; continue; }
+            last = result.item;
+          } else {
+            last = await request('media-upload', file, {compress: compress.checked});
+          }
           if (last.duplicate) duplicate++;
           else added++;
         } catch (err) { errors.push(file.name + ' · ' + err.message); }
@@ -295,6 +304,7 @@ async function mountMedia(container, request, canEdit, onPick) {
         await load(last.id);
       }
       setMessage('新增 ' + added + ' 张，重复 ' + duplicate + ' 张。' +
+        (skipped ? '跳过 ' + skipped + ' 张。' : '') +
         (errors.length ? '失败 ' + errors.length + ' 张。' + errors.slice(0,3).join('；') : '上传不会改变官网。'), !!errors.length);
     });
   };
@@ -315,12 +325,13 @@ async function mountMedia(container, request, canEdit, onPick) {
     async function editor(input) {
       const target = !input && current;
       const source = input || await request('media-source', {id:target.id});
-      setMessage();
+      setMessage('正在本机读取图片…');
       const result = await editPhoto(ui, source, {
         name: input ? input.name : target.name, bytes,
         save: file => request('media-upload',file,{compress:false}),
         replaceLabel: target && canReplace ? '用于替换…' : ''
       });
+      setMessage();
       if (result?.file) return openSwap(result.file);
       if (!result?.item) return;
       const item = result.item;
@@ -459,16 +470,20 @@ async function mountMedia(container, request, canEdit, onPick) {
       if (file) prepare(false);
     };
     const newLocal = find('.mlSwapLocal');
-    async function editNew(source, chosen) {
+    async function editNew(source, chosen, direct=false) {
       let result;
-      await processSwap('正在读取图片…', async () => {
-        const latest = find('.mlResult');
-        result = await editPhoto(ui, source, {name:source.name, bytes, replaceLabel:'使用编辑结果'});
-        if (!result) latest.textContent = '已取消编辑。';
+      await processSwap('正在本机读取图片…', async () => {
+        if (direct && !await needsPhotoEditor(source)) {
+          result = {file:source, original:true};
+          return;
+        }
+        result = await editPhoto(ui, source, {name:source.name, bytes, replaceLabel:'使用编辑结果',
+          autoCompress:direct && (edited ? compress.checked : mode.checked)});
+        if (!result) message('已取消编辑。');
       });
       if (!result) return;
       file = result.file;
-      fileMode(true);
+      if (!result.original || edited) fileMode(!result.original);
       await prepare(chosen);
     }
     cmd('edit-new').onclick = () => file ? editNew(file,false) : newLocal.click();
@@ -480,10 +495,9 @@ async function mountMedia(container, request, canEdit, onPick) {
     cmd('choose').onclick = () => picker.click();
     picker.onchange = () => {
       if (!picker.files.length) return;
-      if (edited) fileMode(false);
-      file = picker.files[0];
+      const source = picker.files[0];
       picker.value = '';
-      prepare(true);
+      editNew(source,true,true);
     };
     swap.oncancel = event => { if (pending) event.preventDefault(); };
     cmd('cancel').onclick = () => swap.close();
